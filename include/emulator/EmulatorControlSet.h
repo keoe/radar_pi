@@ -34,6 +34,26 @@
 
 // An emulator is pretty simple. It has almost no controls :-)
 
+// Simulated controls based on Garmin xHD capabilities.
+// These controls do not affect the generated radar image.
+
+#ifndef AUTO_LOW_HIGH_NAMES
+#define AUTO_LOW_HIGH_NAMES {_("Low"), _("High")}
+#endif
+
+#ifndef AUTO_CALM_MEDIUM_ROUGH_NAMES
+#define AUTO_CALM_MEDIUM_ROUGH_NAMES {_("Calm"), _("Medium"), _("Rough")}
+#endif
+
+HAVE_CONTROL(CT_GAIN, AUTO_LOW_HIGH_NAMES, 50, CTD_MIN_ZERO, CTD_MAX_100,
+             CTD_STEP_1, CTD_PERCENTAGE)
+
+HAVE_CONTROL(CT_SEA, AUTO_CALM_MEDIUM_ROUGH_NAMES, CTD_DEF_OFF, CTD_MIN_ZERO,
+             CTD_MAX_100, CTD_STEP_1, CTD_PERCENTAGE)
+
+HAVE_CONTROL(CT_RAIN, CTD_AUTO_NO, CTD_DEF_OFF, CTD_MIN_ZERO, CTD_MAX_100,
+             CTD_STEP_1, CTD_PERCENTAGE)
+
 HAVE_CONTROL(
     CT_RANGE, CTD_AUTO_YES, 1000, CTD_MIN_ZERO, 0, CTD_STEP_1, CTD_NUMERIC)
 HAVE_CONTROL(

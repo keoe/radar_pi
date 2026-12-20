@@ -43,6 +43,13 @@ EmulatorControl::EmulatorControl() {
 EmulatorControl::~EmulatorControl() {}
 
 bool EmulatorControl::Init(radar_pi *pi, RadarInfo *ri, NetworkAddress &ifadr, NetworkAddress &radaradr) {
+  // Initialise simulated controls when connecting to a radar.
+  if (m_ri != ri) {
+    ri->m_gain.Update(50, RCS_MANUAL);
+    ri->m_sea.Update(0, RCS_OFF);
+    ri->m_rain.Update(0, RCS_OFF);
+  }
+
   m_pi = pi;
   m_ri = ri;
   m_name = ri->m_name;
@@ -66,10 +73,36 @@ bool EmulatorControl::SetRange(int meters) {
 }
 
 bool EmulatorControl::SetControlValue(ControlType controlType, RadarControlItem &item, RadarControlButton *button) {
-  // sends the command to the radar
-  bool r = false;
+  if (!m_ri) {
+    return false;
+  }
 
-  return r;
+  const wxChar *controlName = nullptr;
+
+  switch (controlType) {
+    case CT_GAIN:
+      controlName = wxT("Gain");
+      break;
+
+    case CT_SEA:
+      controlName = wxT("Sea Clutter");
+      break;
+
+    case CT_RAIN:
+      controlName = wxT("Rain Clutter");
+      break;
+
+    default:
+      return false;
+  }
+
+  // The shared control system has already updated the control item.
+  // Accept the simulated setting without changing the radar image.
+
+  wxLogMessage(wxT("RADAR_PI: Emulator %s: %s value=%d state=%d (simulated)"), m_name.c_str(), controlName, item.GetValue(),
+               static_cast<int>(item.GetState()));
+
+  return true;
 }
 
 PLUGIN_END_NAMESPACE
