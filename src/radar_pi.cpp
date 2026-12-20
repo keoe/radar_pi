@@ -528,8 +528,8 @@ bool radar_pi::DeInit(void) {
 bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   const int key = event.GetKeyCode();
 
-  // Only handle Ctrl + Shift + F1 and Ctrl + Shift + F3.
-  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (key != WXK_F1 && key != WXK_F3)) {
+  // Only handle Ctrl + Shift + F1, F2 and F3.
+  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (key != WXK_F1 && key != WXK_F2 && key != WXK_F3)) {
     return false;
   }
 
@@ -538,9 +538,9 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
     return true;
   }
 
-  // For now, only support a single configured radar.
-  if (!m_initialized || m_settings.radar_count != 1 || m_radar[0] == nullptr) {
-    wxLogMessage(wxT("RADAR_PI: Range shortcut ignored: no single radar available"));
+  // Keyboard shortcuts always control the first radar.
+  if (!m_initialized || m_settings.radar_count == 0 || m_radar[0] == nullptr) {
+    wxLogMessage(wxT("RADAR_PI: Range shortcut ignored: Radar 1 not available"));
     return true;
   }
 
@@ -549,6 +549,29 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   // Only change range when the radar is transmitting.
   if (selectedRadar->m_state.GetValue() != RADAR_TRANSMIT) {
     wxLogMessage(wxT("RADAR_PI: Range shortcut ignored: radar not transmitting"));
+    return true;
+  }
+
+  // Enable automatic range.
+  if (key == WXK_F2) {
+    bool hasOverlay = false;
+
+    for (int i = 0; i < CANVAS_COUNT; i++) {
+      if (selectedRadar->m_overlay_canvas[i].GetValue() > 0) {
+        hasOverlay = true;
+        break;
+      }
+    }
+
+    if (!hasOverlay) {
+      wxLogMessage(wxT("RADAR_PI: Range Auto ignored: radar overlay not enabled"));
+      return true;
+    }
+
+    selectedRadar->m_range.UpdateState(RCS_AUTO_1);
+
+    wxLogMessage(wxT("RADAR_PI: Range Auto selected for Radar 1"));
+
     return true;
   }
 
