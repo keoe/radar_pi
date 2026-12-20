@@ -55,6 +55,7 @@ public:
     void OnMouseClickUp(wxMouseEvent& event);
     void OnMouseMotion(wxMouseEvent& event);
     void OnMouseWheel(wxMouseEvent& event);
+    void OnKeyEvent(wxKeyEvent& event);
 
 private:
     void FillCursorTexture();

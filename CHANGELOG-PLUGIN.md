@@ -11,6 +11,10 @@ Sections can be: Added Changed Deprecated Removed Fixed Security.
 
 ## [Unreleased]
 
+### Added
+
+- Add Ctrl+Shift+F1/F3 keyboard shortcuts to decrease/increase the range of a single transmitting radar from the chart and radar windows.
+
 ## [5.7.2]
 
 ### Fixed

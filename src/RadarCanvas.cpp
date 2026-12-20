@@ -46,6 +46,9 @@ EVT_MOUSEWHEEL(RadarCanvas::OnMouseWheel)
 EVT_LEFT_DOWN(RadarCanvas::OnMouseClickDown)
 EVT_MOTION(RadarCanvas::OnMouseMotion)
 EVT_LEFT_UP(RadarCanvas::OnMouseClickUp)
+EVT_KEY_DOWN(RadarCanvas::OnKeyEvent)
+EVT_KEY_UP(RadarCanvas::OnKeyEvent)
+EVT_CHAR(RadarCanvas::OnKeyEvent)
 END_EVENT_TABLE()
 
 static int attribs[] = {WX_GL_RGBA, WX_GL_DOUBLEBUFFER, WX_GL_DEPTH_SIZE, 16, WX_GL_STENCIL_SIZE, 8, 0};
@@ -796,7 +799,14 @@ void RadarCanvas::OnMouseClickUp(wxMouseEvent &event) {
   event.Skip();
 }
 
+void RadarCanvas::OnKeyEvent(wxKeyEvent &event) {
+  if (!m_pi->KeyboardEventHook(event)) {
+    event.Skip();
+  }
+}
+
 void RadarCanvas::OnMouseClickDown(wxMouseEvent &event) {
+  SetFocus();
   event.GetPosition(&m_mouse_down.x, &m_mouse_down.y);
   event.Skip();
 }

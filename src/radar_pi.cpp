@@ -525,6 +525,44 @@ bool radar_pi::DeInit(void) {
   return true;
 }
 
+bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
+  const int key = event.GetKeyCode();
+
+  // Only handle Ctrl + Shift + F1 and Ctrl + Shift + F3.
+  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (key != WXK_F1 && key != WXK_F3)) {
+    return false;
+  }
+
+  // Only execute the action once per key press.
+  if (event.GetEventType() != wxEVT_KEY_DOWN || event.IsAutoRepeat()) {
+    return true;
+  }
+
+  // For now, only support a single configured radar.
+  if (!m_initialized || m_settings.radar_count != 1 || m_radar[0] == nullptr) {
+    wxLogMessage(wxT("RADAR_PI: Range shortcut ignored: no single radar available"));
+    return true;
+  }
+
+  RadarInfo* selectedRadar = m_radar[0];
+
+  // Only change range when the radar is transmitting.
+  if (selectedRadar->m_state.GetValue() != RADAR_TRANSMIT) {
+    wxLogMessage(wxT("RADAR_PI: Range shortcut ignored: radar not transmitting"));
+    return true;
+  }
+
+  // Increase or decrease range.
+  const int adjustment = (key == WXK_F3) ? +1 : -1;
+
+  wxLogMessage(wxT("RADAR_PI: Range shortcut adjustment=%d"), adjustment);
+
+  selectedRadar->AdjustRange(adjustment);
+
+  // Prevent OpenCPN from also handling the shortcut.
+  return true;
+}
+
 int radar_pi::GetAPIVersionMajor() { return MY_API_VERSION_MAJOR; }
 int radar_pi::GetAPIVersionMinor() { return MY_API_VERSION_MINOR; }
 int radar_pi::GetPlugInVersionMajor() { return PLUGIN_VERSION_MAJOR; }

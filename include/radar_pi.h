@@ -540,7 +540,7 @@ struct AisArpa {
    USES_AUI_MANAGER | WANTS_CONFIG | WANTS_NMEA_EVENTS |                     \
    WANTS_NMEA_SENTENCES | WANTS_PREFERENCES | WANTS_PLUGIN_MESSAGING |       \
    WANTS_CURSOR_LATLON | WANTS_MOUSE_EVENTS | INSTALLS_CONTEXTMENU_ITEMS |   \
-   WANTS_LATE_INIT)
+   WANTS_LATE_INIT | WANTS_KEYBOARD_EVENTS)
 
 class radar_pi : public opencpn_plugin_118, public wxEvtHandler {
 public:
@@ -584,6 +584,7 @@ public:
   void SetCursorPosition(GeoPosition pos);
   void SetCursorLatLon(double lat, double lon);
   bool MouseEventHook(wxMouseEvent& event);
+  bool KeyboardEventHook(wxKeyEvent& event) override;
   void PrepareContextMenu(int canvasIndex);
 
 
