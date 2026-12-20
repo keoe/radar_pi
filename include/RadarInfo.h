@@ -259,6 +259,7 @@ public:
     void RenderRadarImage1(
         wxPoint center, double scale, double rotation, bool overlay);
     void ShowRadarWindow(bool show);
+    bool EnsureControlDialog(const wxPoint& panel_pos = wxDefaultPosition);
     void ShowControlDialog(bool show, bool reparent);
     void Shutdown();
     void CalculateRotationSpeed(SpokeBearing angle);

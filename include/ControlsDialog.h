@@ -258,6 +258,7 @@ public:
         const wxPoint& pos = wxDefaultPosition);
 
     void AdjustRange(int adjustment);
+    bool ApplyKeyboardControl(ControlType controlType, int steps);
     wxString& GetRangeText();
     void SetTimedIdleIndex(int index);
     void UpdateGuardZoneState();

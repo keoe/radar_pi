@@ -1350,6 +1350,67 @@ void ControlsDialog::OnClose(wxCloseEvent& event) { m_pi->OnControlDialogClose(m
 
 void ControlsDialog::OnIdOKClick(wxCommandEvent& event) { m_pi->OnControlDialogClose(m_ri); }
 
+bool ControlsDialog::ApplyKeyboardControl(ControlType controlType, int steps) {
+  RadarControlButton* button = nullptr;
+
+  // Find the control belonging to this radar.
+  switch (controlType) {
+    case CT_GAIN:
+      button = m_gain_button;
+      break;
+
+    case CT_SEA:
+      button = m_sea_button;
+      break;
+
+    case CT_RAIN:
+      button = m_rain_button;
+      break;
+
+    default:
+      return false;
+  }
+
+  // The radar may not support this control.
+  if (!button) {
+    return false;
+  }
+
+  const ControlInfo& ci = button->m_ci;
+
+  if (steps == 0) {
+    // Do not toggle OFF or MANUAL when Auto is unsupported.
+    if (ci.autoValues <= 0) {
+      return false;
+    }
+
+    // Keep adjustable Auto enabled if already selected.
+    if (ci.hasAutoAdjustable && button->m_item->GetState() >= RCS_AUTO_1) {
+      return true;
+    }
+
+    // Use the existing Auto selection logic.
+    button->ToggleState();
+  } else {
+    // Use the same step size as the existing control panel.
+    if (ci.stepValue <= 0) {
+      return false;
+    }
+
+    button->AdjustValue(steps * ci.stepValue);
+  }
+
+  // Refresh the control label.
+  button->UpdateLabel(true);
+
+  // Also update the value displayed in the edit dialog.
+  if (m_from_control == button && m_value_text) {
+    m_value_text->SetLabel(button->GetLabel());
+  }
+
+  return true;
+}
+
 void ControlsDialog::OnPlusTenClick(wxCommandEvent& event) {
   m_from_control->AdjustValue(m_from_control->m_ci.stepValue * 10);
   m_auto_button->Enable();

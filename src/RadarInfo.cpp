@@ -283,35 +283,61 @@ bool RadarInfo::Init() {
   return true;
 }
 
+bool RadarInfo::EnsureControlDialog(const wxPoint &panel_pos) {
+  if (m_control_dialog) {
+    return true;
+  }
+
+  m_control_dialog = RadarFactory::MakeControlsDialog(m_radar_type, m_radar);
+
+  if (!m_control_dialog) {
+    LOG_INFO(wxT(" Error making control dialog"));
+    return false;
+  }
+
+  m_control_dialog->m_panel_position = panel_pos;
+
+  wxWindow *parent = m_pi->m_parent_window;
+
+#ifdef __WXMAC__
+  if (m_radar_panel && m_pi->m_settings.show_radar[m_radar]) {
+    parent = (wxWindow *)m_radar_panel;
+  }
+#endif
+
+  LOG_VERBOSE(wxT("radar_pi %s: Creating control dialog"), m_name.c_str());
+
+  if (!m_control_dialog->Create(parent, m_pi, this, wxID_ANY, m_name, m_pi->m_settings.control_pos[m_radar])) {
+    delete m_control_dialog;
+    m_control_dialog = nullptr;
+    return false;
+  }
+
+  m_control_dialog->HideDialog();
+  return true;
+}
+
 void RadarInfo::ShowControlDialog(bool show, bool reparent) {
   if (show) {
     wxPoint panel_pos = wxDefaultPosition;
+
 #ifdef __WXMAC__
     if (m_control_dialog && reparent) {
       panel_pos = m_control_dialog->m_panel_position;
       delete m_control_dialog;
-      m_control_dialog = 0;
+      m_control_dialog = nullptr;
+
       LOG_VERBOSE(wxT("radar_pi %s: Reparenting control dialog"), m_name.c_str());
     }
 #endif
-    if (!m_control_dialog) {
-      m_control_dialog = RadarFactory::MakeControlsDialog(m_radar_type, m_radar);
-      if (!m_control_dialog) {
-        LOG_INFO(wxT(" Error making control dialog"));
-        return;
-      }
-      m_control_dialog->m_panel_position = panel_pos;
-      wxWindow *parent;
-      if (m_radar_panel) parent = (wxWindow *)m_radar_panel;
-#ifdef __WXMAC__
-      if (!m_pi->m_settings.show_radar[m_radar])
-#endif
-        parent = m_pi->m_parent_window;
-      LOG_VERBOSE(wxT("radar_pi %s: Creating control dialog"), m_name.c_str());
-      m_control_dialog->Create(parent, m_pi, this, wxID_ANY, m_name, m_pi->m_settings.control_pos[m_radar]);
+
+    if (!EnsureControlDialog(panel_pos)) {
+      return;
     }
+
     m_control_dialog->m_panel_position = panel_pos;
-    if (m_control_dialog) m_control_dialog->ShowDialog();
+    m_control_dialog->ShowDialog();
+
   } else if (m_control_dialog) {
     m_control_dialog->HideDialog();
   }

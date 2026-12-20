@@ -48,6 +48,7 @@
 #include "nmea0183.h"
 #include "nmea0183.hpp"
 #include "raymarine/RaymarineLocate.h"
+#include "ControlsDialog.h"
 
 namespace RadarPlugin {
 using ::NMEA0183;
@@ -528,8 +529,11 @@ bool radar_pi::DeInit(void) {
 bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   const int key = event.GetKeyCode();
 
-  // Only handle Ctrl + Shift + F1, F2 and F3.
-  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (key != WXK_F10 && key != WXK_F11 && key != WXK_F12)) {
+  const bool isRangeShortcut = key == WXK_F10 || key == WXK_F11 || key == WXK_F12;
+
+  const bool isGainShortcut = key == WXK_F1 || key == WXK_F2 || key == WXK_F3 || key == '1' || key == '3';
+
+  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut)) {
     return false;
   }
 
@@ -549,6 +553,47 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   // Only change range when the radar is transmitting.
   if (selectedRadar->m_state.GetValue() != RADAR_TRANSMIT) {
     wxLogMessage(wxT("RADAR_PI: Range shortcut ignored: radar not transmitting"));
+    return true;
+  }
+
+  if (isGainShortcut) {
+    int steps = 0;
+
+    switch (key) {
+      case '1':
+        steps = -10;
+        break;
+
+      case WXK_F1:
+        steps = -1;
+        break;
+
+      case WXK_F2:
+        steps = 0;
+        break;
+
+      case WXK_F3:
+        steps = 1;
+        break;
+
+      case '3':
+        steps = 10;
+        break;
+    }
+
+    if (!selectedRadar->m_control || !selectedRadar->EnsureControlDialog()) {
+      wxLogMessage(wxT("RADAR_PI: Gain shortcut ignored: control unavailable"));
+      return true;
+    }
+
+    const bool handled = selectedRadar->m_control_dialog->ApplyKeyboardControl(CT_GAIN, steps);
+
+    if (handled) {
+      wxLogMessage(wxT("RADAR_PI: Gain shortcut steps=%d handled for Radar 1"), steps);
+    } else {
+      wxLogMessage(wxT("RADAR_PI: Gain shortcut steps=%d ignored: unsupported"), steps);
+    }
+
     return true;
   }
 
