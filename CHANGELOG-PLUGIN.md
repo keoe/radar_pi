@@ -13,7 +13,7 @@ Sections can be: Added Changed Deprecated Removed Fixed Security.
 
 ### Added
 
-- Add Ctrl+Shift+F1/F2/F3 keyboard shortcuts for decreasing range, selecting automatic range and increasing range of Radar 1 from the chart and radar windows. Automatic range requires radar overlay.
+- Add Ctrl+Shift+F10/F11/F12 keyboard shortcuts for decreasing range, selecting automatic range and increasing range of Radar 1 from the chart and radar windows. Automatic range requires radar overlay.
 
 ## [5.7.2]
 

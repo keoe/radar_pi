@@ -529,7 +529,7 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   const int key = event.GetKeyCode();
 
   // Only handle Ctrl + Shift + F1, F2 and F3.
-  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (key != WXK_F1 && key != WXK_F2 && key != WXK_F3)) {
+  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (key != WXK_F10 && key != WXK_F11 && key != WXK_F12)) {
     return false;
   }
 
@@ -553,7 +553,7 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   }
 
   // Enable automatic range.
-  if (key == WXK_F2) {
+  if (key == WXK_F11) {
     bool hasOverlay = false;
 
     for (int i = 0; i < CANVAS_COUNT; i++) {
@@ -576,7 +576,7 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   }
 
   // Increase or decrease range.
-  const int adjustment = (key == WXK_F3) ? +1 : -1;
+  const int adjustment = (key == WXK_F12) ? +1 : -1;
 
   wxLogMessage(wxT("RADAR_PI: Range shortcut adjustment=%d"), adjustment);
 
