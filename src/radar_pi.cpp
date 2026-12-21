@@ -533,7 +533,9 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool isGainShortcut = key == WXK_F1 || key == WXK_F2 || key == WXK_F3 || key == '1' || key == '3';
 
-  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut)) {
+  const bool isSeaShortcut = key == WXK_F4 || key == WXK_F5 || key == WXK_F6 || key == '4' || key == '6';
+
+  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut)) {
     return false;
   }
 
@@ -544,7 +546,7 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   // Keyboard shortcuts always control the first radar.
   if (!m_initialized || m_settings.radar_count == 0 || m_radar[0] == nullptr) {
-    wxLogMessage(wxT("RADAR_PI: Range shortcut ignored: Radar 1 not available"));
+    wxLogMessage(wxT("RADAR_PI: Keyboard shortcut ignored: Radar 1 not available"));
     return true;
   }
 
@@ -552,46 +554,56 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   // Only change range when the radar is transmitting.
   if (selectedRadar->m_state.GetValue() != RADAR_TRANSMIT) {
-    wxLogMessage(wxT("RADAR_PI: Range shortcut ignored: radar not transmitting"));
+    wxLogMessage(wxT("RADAR_PI: Keyboard shortcut ignored: radar not transmitting"));
     return true;
   }
 
-  if (isGainShortcut) {
+  // Handle gain and sea clutter keyboard shortcuts.
+  if (isGainShortcut || isSeaShortcut) {
+    const ControlType controlType = isGainShortcut ? CT_GAIN : CT_SEA;
+
+    const wxChar* controlName = isGainShortcut ? wxT("Gain") : wxT("Sea Clutter");
+
     int steps = 0;
 
     switch (key) {
       case '1':
+      case '4':
         steps = -10;
         break;
 
       case WXK_F1:
+      case WXK_F4:
         steps = -1;
         break;
 
       case WXK_F2:
+      case WXK_F5:
         steps = 0;
         break;
 
       case WXK_F3:
+      case WXK_F6:
         steps = 1;
         break;
 
       case '3':
+      case '6':
         steps = 10;
         break;
     }
 
     if (!selectedRadar->m_control || !selectedRadar->EnsureControlDialog()) {
-      wxLogMessage(wxT("RADAR_PI: Gain shortcut ignored: control unavailable"));
+      wxLogMessage(wxT("RADAR_PI: %s shortcut ignored: control unavailable"), controlName);
       return true;
     }
 
-    const bool handled = selectedRadar->m_control_dialog->ApplyKeyboardControl(CT_GAIN, steps);
+    const bool handled = selectedRadar->m_control_dialog->ApplyKeyboardControl(controlType, steps);
 
     if (handled) {
-      wxLogMessage(wxT("RADAR_PI: Gain shortcut steps=%d handled for Radar 1"), steps);
+      wxLogMessage(wxT("RADAR_PI: %s shortcut steps=%d handled for Radar 1"), controlName, steps);
     } else {
-      wxLogMessage(wxT("RADAR_PI: Gain shortcut steps=%d ignored: unsupported"), steps);
+      wxLogMessage(wxT("RADAR_PI: %s shortcut steps=%d ignored: unsupported"), controlName, steps);
     }
 
     return true;
