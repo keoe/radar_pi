@@ -17,6 +17,7 @@ Sections can be: Added Changed Deprecated Removed Fixed Security.
 - Add Ctrl+Shift+F10/F11/F12 keyboard shortcuts for decreasing range, selecting automatic range and increasing range of Radar 1 from the chart and radar windows. Automatic range requires radar overlay.
 - Add Ctrl+Shift+F1/F2/F3 and Ctrl+Shift+1/3 keyboard shortcuts for adjusting gain and selecting automatic gain modes for Radar 1, using radar-specific control capabilities.
 - Add Ctrl+Shift+F4/F5/F6 and Ctrl+Shift+4/6 keyboard shortcuts for adjusting sea clutter and selecting automatic sea clutter modes for Radar 1.
+- Add Ctrl+Shift+F7/F8/F9 and Ctrl+Shift+7/9 keyboard shortcuts for adjusting rain clutter and selecting automatic rain clutter modes for Radar 1 where supported.
 
 ## [5.7.2]
 

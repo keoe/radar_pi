@@ -535,7 +535,9 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool isSeaShortcut = key == WXK_F4 || key == WXK_F5 || key == WXK_F6 || key == '4' || key == '6';
 
-  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut)) {
+  const bool isRainShortcut = key == WXK_F7 || key == WXK_F8 || key == WXK_F9 || key == '7' || key == '9';
+
+  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut)) {
     return false;
   }
 
@@ -558,37 +560,49 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
     return true;
   }
 
-  // Handle gain and sea clutter keyboard shortcuts.
-  if (isGainShortcut || isSeaShortcut) {
-    const ControlType controlType = isGainShortcut ? CT_GAIN : CT_SEA;
+  // Handle gain, sea clutter and rain clutter keyboard shortcuts.
+  if (isGainShortcut || isSeaShortcut || isRainShortcut) {
+    ControlType controlType = CT_GAIN;
+    const wxChar* controlName = wxT("Gain");
 
-    const wxChar* controlName = isGainShortcut ? wxT("Gain") : wxT("Sea Clutter");
+    if (isSeaShortcut) {
+      controlType = CT_SEA;
+      controlName = wxT("Sea Clutter");
+    } else if (isRainShortcut) {
+      controlType = CT_RAIN;
+      controlName = wxT("Rain Clutter");
+    }
 
     int steps = 0;
 
     switch (key) {
       case '1':
       case '4':
+      case '7':
         steps = -10;
         break;
 
       case WXK_F1:
       case WXK_F4:
+      case WXK_F7:
         steps = -1;
         break;
 
       case WXK_F2:
       case WXK_F5:
+      case WXK_F8:
         steps = 0;
         break;
 
       case WXK_F3:
       case WXK_F6:
+      case WXK_F9:
         steps = 1;
         break;
 
       case '3':
       case '6':
+      case '9':
         steps = 10;
         break;
     }
