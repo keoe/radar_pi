@@ -779,24 +779,81 @@ void RadarCanvas::OnMouseClickUp(wxMouseEvent &event) {
         }
 
       } else {
-        double delta_x = x - center_x;
-        double delta_y = y - center_y;
-
-        double distance = sqrt(delta_x * delta_x + delta_y * delta_y);
-        int display_range = m_ri->GetDisplayRange();
-
-        double angle = fmod(rad2deg(atan2(delta_y, delta_x)) + 720. + 90., 360.0);
-
-        double full_range = m_ri->m_panel_zoom * wxMax(w, h) / 2.0;
-
-        double range = distance / (1852.0 * full_range / display_range);
-
-        LOG_VERBOSE(wxT("cursor in PPI at angle=%.1fdeg range=%.2fnm"), angle, range);
-        m_ri->SetMouseVrmEbl(range, angle);
+        SetMouseVrmEblFromPixel(x, y, center_x, center_y, w, h);
       }
     }
   }
   event.Skip();
+}
+
+void RadarCanvas::SetMouseVrmEblFromPixel(int x, int y, int center_x, int center_y, int w, int h) {
+  double delta_x = x - center_x;
+  double delta_y = y - center_y;
+  double distance = sqrt(delta_x * delta_x + delta_y * delta_y);
+  int display_range = m_ri->GetDisplayRange();
+  double angle = fmod(rad2deg(atan2(delta_y, delta_x)) + 720. + 90., 360.0);
+  double full_range = m_ri->m_panel_zoom * wxMax(w, h) / 2.0;
+  double range = distance / (1852.0 * full_range / display_range);
+
+  LOG_VERBOSE(wxT("cursor in PPI at angle=%.1fdeg range=%.2fnm"), angle, range);
+
+  m_ri->SetMouseVrmEbl(range, angle);
+}
+
+void RadarCanvas::AcquireTargetAtMousePosition() {
+  // The radar associated with this PPI must be transmitting.
+  if (!m_ri || m_ri->m_state.GetValue() != RADAR_TRANSMIT) {
+    wxLogMessage(wxT("RADAR_PI: PPI Acquire Target ignored: radar not transmitting"));
+    return;
+  }
+
+  // The mouse pointer must be over this radar canvas.
+  wxPoint mouseScreenPosition;
+
+  if (wxFindWindowAtPointer(mouseScreenPosition) != this) {
+    wxLogMessage(wxT("RADAR_PI: PPI Acquire Target ignored: cursor not on active PPI"));
+    return;
+  }
+
+  const wxPoint mousePosition = ScreenToClient(mouseScreenPosition);
+
+  const int x = mousePosition.x;
+  const int y = mousePosition.y;
+
+  int w, h;
+  GetClientSize(&w, &h);
+
+  if (x <= 0 || x >= w || y <= 0 || y >= h) {
+    wxLogMessage(wxT("RADAR_PI: PPI Acquire Target ignored: cursor outside canvas"));
+    return;
+  }
+
+  if (m_ri->GetDisplayRange() <= 0 || !(m_ri->m_panel_zoom > 0.0)) {
+    wxLogMessage(wxT("RADAR_PI: PPI Acquire Target ignored: invalid display range"));
+    return;
+  }
+
+  int center_x = w / 2;
+  int center_y = h / 2;
+
+  center_x += m_ri->m_off_center.x + m_ri->m_drag.x;
+  center_y += m_ri->m_off_center.y + m_ri->m_drag.y;
+
+  // Ignore the radar menu button.
+  if (x >= w - m_menu_size.x && y < m_menu_size.y) {
+    return;
+  }
+
+  // Ignore the range adjustment buttons.
+  if (x >= center_x - m_zoom_size.x / 2 && x <= center_x + m_zoom_size.x / 2 && y > h - m_zoom_size.y + MENU_ROUNDING) {
+    return;
+  }
+
+  // Reuse the existing PPI coordinate conversion.
+  SetMouseVrmEblFromPixel(x, y, center_x, center_y, w, h);
+
+  // Reuse the common target acquisition method.
+  m_pi->AcquireTargetAtPosition(m_ri->m_mouse_pos);
 }
 
 void RadarCanvas::OnKeyEvent(wxKeyEvent &event) {

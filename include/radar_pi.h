@@ -585,6 +585,7 @@ public:
   void SetCursorLatLon(double lat, double lon);
   bool MouseEventHook(wxMouseEvent& event);
   bool KeyboardEventHook(wxKeyEvent& event) override;
+  bool AcquireTargetAtPosition(const GeoPosition& position);
   void PrepareContextMenu(int canvasIndex);
 
 
@@ -810,6 +811,7 @@ public:
 
   // Cursor position. Used to show position in radar window
   GeoPosition m_cursor_pos;
+  wxPoint m_cursor_screen_pos = wxDefaultPosition;
   GeoPosition m_right_click_pos;
   GeoPosition m_ownship;
   GeoPosition m_ownship_old;

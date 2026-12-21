@@ -56,8 +56,10 @@ public:
     void OnMouseMotion(wxMouseEvent& event);
     void OnMouseWheel(wxMouseEvent& event);
     void OnKeyEvent(wxKeyEvent& event);
+    void AcquireTargetAtMousePosition();
 
 private:
+    void SetMouseVrmEblFromPixel(int x, int y, int center_x, int center_y, int w, int h);
     void FillCursorTexture();
     void RenderTexts(const wxSize& location);
     void RenderRangeRingsAndHeading(const wxSize& center, float radius);

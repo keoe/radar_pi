@@ -49,6 +49,9 @@
 #include "nmea0183.hpp"
 #include "raymarine/RaymarineLocate.h"
 #include "ControlsDialog.h"
+#include <wx/window.h>
+#include <wx/glcanvas.h>
+#include "RadarCanvas.h"
 
 namespace RadarPlugin {
 using ::NMEA0183;
@@ -526,6 +529,40 @@ bool radar_pi::DeInit(void) {
   return true;
 }
 
+bool radar_pi::AcquireTargetAtPosition(const GeoPosition& position) {
+  if (!m_initialized || !m_arpa || !m_settings.show) {
+    wxLogMessage(wxT("RADAR_PI: Acquire Target ignored: radar unavailable"));
+    return false;
+  }
+
+  if (!(position.lat > -90.0 && position.lat < 90.0 && position.lon > -180.0 && position.lon < 180.0)) {
+    wxLogMessage(wxT("RADAR_PI: Acquire Target ignored: invalid position"));
+    return false;
+  }
+
+  RadarInfo* bestRadar = FindBestRadarForTarget(position);
+
+  if (!bestRadar || bestRadar->m_state.GetValue() != RADAR_TRANSMIT) {
+    wxLogMessage(wxT("RADAR_PI: Acquire Target ignored: no suitable radar"));
+    return false;
+  }
+
+  ExtendedPosition target_pos;
+  target_pos.pos = position;
+  target_pos.dlat_dt = 0.0;
+  target_pos.dlon_dt = 0.0;
+  target_pos.sd_speed_kn = 0.0;
+  target_pos.speed_kn = 0.0;
+  target_pos.time = 0;
+
+  m_arpa->AcquireNewMARPATarget(bestRadar, target_pos);
+
+  wxLogMessage(wxT("RADAR_PI: Acquire Target requested at %f / %f, radar=%s"), position.lat, position.lon,
+               bestRadar->m_name.c_str());
+
+  return true;
+}
+
 bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   const int key = event.GetKeyCode();
 
@@ -537,12 +574,71 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool isRainShortcut = key == WXK_F7 || key == WXK_F8 || key == WXK_F9 || key == '7' || key == '9';
 
-  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut)) {
+  const bool isAcquireShortcut = key == 'A';
+
+  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut)) {
     return false;
   }
 
   // Only execute the action once per key press.
   if (event.GetEventType() != wxEVT_KEY_DOWN || event.IsAutoRepeat()) {
+    return true;
+  }
+
+  // Acquire Target uses the existing automatic radar selection.
+  if (isAcquireShortcut) {
+    if (!m_initialized) {
+      return true;
+    }
+
+    wxPoint mouseScreenPosition;
+    wxWindow* mouseWindow = wxFindWindowAtPointer(mouseScreenPosition);
+
+    // Check whether the mouse pointer is over a radar canvas.
+    for (size_t r = 0; r < m_settings.radar_count; r++) {
+      if (m_radar[r] && m_radar[r]->m_radar_canvas && mouseWindow == m_radar[r]->m_radar_canvas) {
+        m_radar[r]->m_radar_canvas->AcquireTargetAtMousePosition();
+        return true;
+      }
+    }
+
+    // Check whether the mouse pointer is over a chart canvas.
+    auto isChartWindow = [](wxWindow* window, wxWindow* canvas) {
+      if (!window || !canvas) {
+        return false;
+      }
+
+      return window == canvas || (window->GetParent() == canvas && dynamic_cast<wxGLCanvas*>(window) != nullptr);
+    };
+
+    bool mouseOnChart = false;
+
+    for (int i = 0; i < CANVAS_COUNT; i++) {
+      wxWindow* canvas = GetCanvasByIndex(i);
+
+      if (isChartWindow(mouseWindow, canvas)) {
+        mouseOnChart = true;
+        break;
+      }
+    }
+
+    if (!mouseOnChart) {
+      wxLogMessage(wxT("RADAR_PI: Acquire Target ignored: cursor not on chart or PPI"));
+      return true;
+    }
+
+    if (!HaveOverlay()) {
+      wxLogMessage(wxT("RADAR_PI: Acquire Target ignored: overlay not enabled"));
+      return true;
+    }
+
+    if (mouseScreenPosition != m_cursor_screen_pos) {
+      wxLogMessage(wxT("RADAR_PI: Acquire Target ignored: cursor position not current"));
+      return true;
+    }
+
+    AcquireTargetAtPosition(m_cursor_pos);
+
     return true;
   }
 
@@ -2555,6 +2651,7 @@ void radar_pi::SetNMEASentence(wxString& sentence) {
 void radar_pi::SetCursorLatLon(double lat, double lon) {
   m_cursor_pos.lat = lat;
   m_cursor_pos.lon = lon;
+  m_cursor_screen_pos = wxGetMousePosition();
 }
 
 void radar_pi::SetColorScheme(PI_ColorScheme cs) {
