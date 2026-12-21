@@ -259,6 +259,7 @@ public:
 
     void AdjustRange(int adjustment);
     bool ApplyKeyboardControl(ControlType controlType, int steps);
+    bool ToggleRadarOverlay(int canvasIndex);
     wxString& GetRangeText();
     void SetTimedIdleIndex(int index);
     void UpdateGuardZoneState();

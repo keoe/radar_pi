@@ -576,7 +576,9 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool isAcquireShortcut = key == 'A';
 
-  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut)) {
+  const bool isOverlayShortcut = key == 'L';
+
+  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut && !isOverlayShortcut)) {
     return false;
   }
 
@@ -649,6 +651,25 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   }
 
   RadarInfo* selectedRadar = m_radar[0];
+
+  // Toggle radar overlay for Radar 1 on the primary chart canvas.
+  if (isOverlayShortcut) {
+    const int canvasIndex = 0;
+
+    if (!selectedRadar->EnsureControlDialog()) {
+      wxLogMessage(wxT("RADAR_PI: Overlay shortcut ignored: control unavailable"));
+      return true;
+    }
+
+    if (selectedRadar->m_control_dialog->ToggleRadarOverlay(canvasIndex)) {
+      wxLogMessage(wxT("RADAR_PI: Radar 1 overlay on chart canvas %d: %s"), canvasIndex + 1,
+                   selectedRadar->m_overlay_canvas[canvasIndex].GetValue() > 0 ? wxT("On") : wxT("Off"));
+    } else {
+      wxLogMessage(wxT("RADAR_PI: Overlay shortcut ignored: overlay unavailable"));
+    }
+
+    return true;
+  }
 
   // Only change range when the radar is transmitting.
   if (selectedRadar->m_state.GetValue() != RADAR_TRANSMIT) {

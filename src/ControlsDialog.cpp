@@ -1679,20 +1679,40 @@ void ControlsDialog::OnRadarOverlayButtonClick(wxCommandEvent& event) {
   SetMenuAutoHideTimeout();
 
   RadarControlButton* button = (RadarControlButton*)event.GetEventObject();
+
   int canvasIndex = button->GetId() - ID_RADAR_OVERLAY0;
 
   LOG_DIALOG(wxT("OnRadarOverlayButtonClick button=%p canvas=%d, buttonid=%i"), button, canvasIndex, button->GetId());
 
+  ToggleRadarOverlay(canvasIndex);
+}
+
+bool ControlsDialog::ToggleRadarOverlay(int canvasIndex) {
+  // Verify that the chart canvas exists.
+  if (canvasIndex < 0 || canvasIndex >= CANVAS_COUNT) {
+    return false;
+  }
+
+  RadarControlButton* button = m_overlay_button[canvasIndex];
+
+  // Respect the availability of the existing control.
+  if (!button || !button->IsEnabled()) {
+    return false;
+  }
+
   if (button->m_item->GetValue() == 0) {
-    // flip overlay to on
+    // Flip overlay to on.
     button->m_item->Update(1);
     m_ri->m_overlay_canvas[canvasIndex].Update(1);
     m_ri->UpdateControlState(false);
   } else {
-    // flip overlay to off
+    // Flip overlay to off.
     button->m_item->Update(0);
   }
+
   UpdateControlValues(true);
+
+  return true;
 }
 
 void ControlsDialog::OnRadarGainButtonClick(wxCommandEvent& event) { EnterEditMode((RadarControlButton*)event.GetEventObject()); }

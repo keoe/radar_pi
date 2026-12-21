@@ -19,6 +19,7 @@ Sections can be: Added Changed Deprecated Removed Fixed Security.
 - Add Ctrl+Shift+F4/F5/F6 and Ctrl+Shift+4/6 keyboard shortcuts for adjusting sea clutter and selecting automatic sea clutter modes for Radar 1.
 - Add Ctrl+Shift+F7/F8/F9 and Ctrl+Shift+7/9 keyboard shortcuts for adjusting rain clutter and selecting automatic rain clutter modes for Radar 1 where supported.
 - Add Ctrl+Shift+A keyboard shortcut for radar target acquisition at the mouse pointer from chart and radar windows, independent of which of these windows has keyboard focus.
+- Add Ctrl+Shift+L keyboard shortcut to toggle Radar 1 overlay on the primary chart canvas from the chart and radar windows.
 
 ## [5.7.2]
 
