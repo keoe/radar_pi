@@ -258,7 +258,7 @@ public:
         const wxPoint& pos = wxDefaultPosition);
 
     void AdjustRange(int adjustment);
-    bool ApplyKeyboardControl(ControlType controlType, int steps);
+    bool ApplyKeyboardControl(ControlType controlType, int steps, bool turnOff = false);
     bool ToggleRadarOverlay(int canvasIndex);
     bool ToggleTransmitState(bool resetMenuTimeout);
     wxString& GetRangeText();

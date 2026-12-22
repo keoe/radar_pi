@@ -570,9 +570,9 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool isGainShortcut = key == WXK_F1 || key == WXK_F2 || key == WXK_F3 || key == '1' || key == '3';
 
-  const bool isSeaShortcut = key == WXK_F4 || key == WXK_F5 || key == WXK_F6 || key == '4' || key == '6';
+  const bool isSeaShortcut = key == WXK_F4 || key == WXK_F5 || key == WXK_F6 || key == '4' || key == '5' || key == '6';
 
-  const bool isRainShortcut = key == WXK_F7 || key == WXK_F8 || key == WXK_F9 || key == '7' || key == '9';
+  const bool isRainShortcut = key == WXK_F7 || key == WXK_F8 || key == WXK_F9 || key == '7' || key == '8' || key == '9';
 
   const bool isAcquireShortcut = key == 'A';
 
@@ -736,6 +736,8 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
       controlName = wxT("Rain Clutter");
     }
 
+    const bool turnOff = key == '5' || key == '8';
+
     int steps = 0;
 
     switch (key) {
@@ -757,6 +759,12 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
         steps = 0;
         break;
 
+      case '5':
+      case '8':
+        // Off is handled by the turnOff parameter.
+        steps = 0;
+        break;
+
       case WXK_F3:
       case WXK_F6:
       case WXK_F9:
@@ -775,12 +783,20 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
       return true;
     }
 
-    const bool handled = selectedRadar->m_control_dialog->ApplyKeyboardControl(controlType, steps);
+   const bool handled = selectedRadar->m_control_dialog->ApplyKeyboardControl(controlType, steps, turnOff);
 
-    if (handled) {
-      wxLogMessage(wxT("RADAR_PI: %s shortcut steps=%d handled for Radar 1"), controlName, steps);
+    if (turnOff) {
+      if (handled) {
+        wxLogMessage(wxT("RADAR_PI: %s shortcut Off handled for Radar 1"), controlName);
+      } else {
+        wxLogMessage(wxT("RADAR_PI: %s shortcut Off ignored: unsupported"), controlName);
+      }
     } else {
-      wxLogMessage(wxT("RADAR_PI: %s shortcut steps=%d ignored: unsupported"), controlName, steps);
+      if (handled) {
+        wxLogMessage(wxT("RADAR_PI: %s shortcut steps=%d handled for Radar 1"), controlName, steps);
+      } else {
+        wxLogMessage(wxT("RADAR_PI: %s shortcut steps=%d ignored: unsupported"), controlName, steps);
+      }
     }
 
     return true;

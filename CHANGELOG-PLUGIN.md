@@ -22,6 +22,7 @@ Sections can be: Added Changed Deprecated Removed Fixed Security.
 - Add Ctrl+Shift+L keyboard shortcut to toggle Radar 1 overlay on the primary chart canvas from the chart and radar windows.
 - Add Ctrl+Shift+C keyboard shortcut to show or hide the Radar 1 control panel from the chart, radar and control panel windows.
 - Add Ctrl+Shift+X keyboard shortcut to toggle Radar 1 between Transmit and Standby from the chart and radar windows.
+- Add Ctrl+Shift+5 and Ctrl+Shift+8 keyboard shortcuts to turn off Sea Clutter and Rain Clutter respectively for Radar 1.
 
 ## [5.7.2]
 

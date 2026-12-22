@@ -1354,7 +1354,7 @@ void ControlsDialog::OnClose(wxCloseEvent& event) { m_pi->OnControlDialogClose(m
 
 void ControlsDialog::OnIdOKClick(wxCommandEvent& event) { m_pi->OnControlDialogClose(m_ri); }
 
-bool ControlsDialog::ApplyKeyboardControl(ControlType controlType, int steps) {
+bool ControlsDialog::ApplyKeyboardControl(ControlType controlType, int steps, bool turnOff) {
   RadarControlButton* button = nullptr;
 
   // Find the control belonging to this radar.
@@ -1382,7 +1382,17 @@ bool ControlsDialog::ApplyKeyboardControl(ControlType controlType, int steps) {
 
   const ControlInfo& ci = button->m_ci;
 
-  if (steps == 0) {
+  if (turnOff) {
+    // Only allow Off if supported by this radar control.
+    if (!ci.hasOff) {
+      return false;
+    }
+
+    // Do not resend the command if already Off.
+    if (button->m_item->GetState() != RCS_OFF) {
+      button->SetState(RCS_OFF);
+    }
+  } else if (steps == 0) {
     // Do not toggle OFF or MANUAL when Auto is unsupported.
     if (ci.autoValues <= 0) {
       return false;
@@ -1410,6 +1420,16 @@ bool ControlsDialog::ApplyKeyboardControl(ControlType controlType, int steps) {
   // Also update the value displayed in the edit dialog.
   if (m_from_control == button && m_value_text) {
     m_value_text->SetLabel(button->GetLabel());
+
+    const RadarControlState state = button->m_item->GetState();
+
+    if (ci.hasOff && m_off_button) {
+      m_off_button->Enable(state != RCS_OFF);
+    }
+
+    if (ci.autoValues > 0 && m_auto_button) {
+      m_auto_button->Enable(state < RCS_AUTO_1 || ci.autoValues > 1);
+    }
   }
 
   return true;
