@@ -578,12 +578,16 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool isOverlayShortcut = key == 'L';
 
-  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut && !isOverlayShortcut)) {
+  const bool isControlPanelShortcut = key == 'C';
+
+  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut && !isOverlayShortcut && !isControlPanelShortcut)) {
     return false;
   }
 
   // Only execute the action once per key press.
-  if (event.GetEventType() != wxEVT_KEY_DOWN || event.IsAutoRepeat()) {
+  const bool isControlPanelHook = isControlPanelShortcut && event.GetEventType() == wxEVT_CHAR_HOOK;
+
+  if ((event.GetEventType() != wxEVT_KEY_DOWN && !isControlPanelHook) || event.IsAutoRepeat()) {
     return true;
   }
 
@@ -651,6 +655,23 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   }
 
   RadarInfo* selectedRadar = m_radar[0];
+
+  // Toggle the control panel for Radar 1.
+  if (isControlPanelShortcut) {
+    const bool panelVisible = selectedRadar->m_control_dialog && selectedRadar->m_control_dialog->IsShown();
+
+    if (panelVisible) {
+      OnControlDialogClose(selectedRadar);
+
+      wxLogMessage(wxT("RADAR_PI: Radar 1 control panel hide requested"));
+    } else {
+      ShowRadarControl(0, true);
+
+      wxLogMessage(wxT("RADAR_PI: Radar 1 control panel show requested"));
+    }
+
+    return true;
+  }
 
   // Toggle radar overlay for Radar 1 on the primary chart canvas.
   if (isOverlayShortcut) {

@@ -503,6 +503,7 @@ public:
     void OnRadarShowPPIButtonClick(wxCommandEvent& event);
     void OnRadarDockPPIButtonClick(wxCommandEvent& event);
     void OnRadarOverlayButtonClick(wxCommandEvent& event);
+    void OnControlPanelKey(wxKeyEvent& event);
     void OnMessageButtonClick(wxCommandEvent& event);
 
     void OnTargetsOnPPIButtonClick(wxCommandEvent& event);

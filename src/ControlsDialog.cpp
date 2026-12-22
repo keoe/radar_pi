@@ -35,6 +35,9 @@
 #include "GuardZone.h"
 #include "MessageBox.h"
 #include "RadarPanel.h"
+#include <wx/window.h>
+#include <wx/textctrl.h>
+#include <wx/combobox.h>
 
 PLUGIN_BEGIN_NAMESPACE
 
@@ -70,6 +73,7 @@ EVT_BUTTON(ID_PLUS, ControlsDialog::OnPlusClick)
 EVT_BUTTON(ID_MINUS, ControlsDialog::OnMinusClick)
 EVT_BUTTON(ID_MINUS_TEN, ControlsDialog::OnMinusTenClick)
 EVT_BUTTON(ID_AUTO, ControlsDialog::OnAutoClick)
+EVT_CHAR_HOOK(ControlsDialog::OnControlPanelKey)
 EVT_BUTTON(ID_OFF, ControlsDialog::OnOffClick)
 EVT_BUTTON(ID_CONTROL_BUTTON, ControlsDialog::OnRadarControlButtonClick)
 
@@ -1673,6 +1677,33 @@ void ControlsDialog::OnRadarShowPPIButtonClick(wxCommandEvent& event) {
     LOG_DIALOG(wxT("%s OnRadarShowButton: show_radar[%d]=%d"), m_log_name.c_str(), m_ri->m_radar, show);
   }
   m_pi->NotifyRadarWindowViz();
+}
+
+void ControlsDialog::OnControlPanelKey(wxKeyEvent& event) {
+  // Only handle the control panel shortcut.
+  if (event.GetKeyCode() != 'C' || event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT)) {
+    event.Skip();
+    return;
+  }
+
+  wxWindow* focusedWindow = wxWindow::FindFocus();
+
+  // Only handle events belonging to this control dialog.
+  if (!focusedWindow || (focusedWindow != this && wxGetTopLevelParent(focusedWindow) != this)) {
+    event.Skip();
+    return;
+  }
+
+  // Do not interfere with text input.
+  if (dynamic_cast<wxTextCtrl*>(focusedWindow) != nullptr || dynamic_cast<wxComboBox*>(focusedWindow) != nullptr) {
+    event.Skip();
+    return;
+  }
+
+  // Forward the shortcut to the common keyboard handler.
+  if (!m_pi || !m_pi->KeyboardEventHook(event)) {
+    event.Skip();
+  }
 }
 
 void ControlsDialog::OnRadarOverlayButtonClick(wxCommandEvent& event) {
