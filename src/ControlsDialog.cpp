@@ -1748,20 +1748,34 @@ bool ControlsDialog::ToggleRadarOverlay(int canvasIndex) {
 
 void ControlsDialog::OnRadarGainButtonClick(wxCommandEvent& event) { EnterEditMode((RadarControlButton*)event.GetEventObject()); }
 
-void ControlsDialog::OnTransmitButtonClick(wxCommandEvent& event) {
-  RadarState state = (RadarState)m_ri->m_state.GetButton();
-  SetMenuAutoHideTimeout();
+void ControlsDialog::OnTransmitButtonClick(wxCommandEvent& event) { ToggleTransmitState(true); }
 
-  // If we already have a running timer, then turn timed_idle_mode off
+bool ControlsDialog::ToggleTransmitState(bool resetMenuTimeout) {
+  RadarState state = (RadarState)m_ri->m_state.GetButton();
+
+  if (resetMenuTimeout) {
+    SetMenuAutoHideTimeout();
+  }
+
+  // If we already have a running timer, then turn timed_idle_mode off.
   if (m_ri->m_next_state_change.GetValue() > 1 &&
       (m_ri->m_timed_idle_hardware || m_ri->m_idle_transmit > 0 || m_ri->m_idle_standby > 0)) {
+    if (!m_timed_idle_button) {
+      wxLogMessage(wxT("RADAR_PI: Transmit state request ignored: timed idle control unavailable"));
+      return false;
+    }
+
     m_timed_idle_button->SetState(RCS_OFF);
   }
+
   if (state == RADAR_STANDBY || state == RADAR_STOPPING || state == RADAR_SPINNING_DOWN) {
     m_ri->RequestRadarState(RADAR_TRANSMIT);
+
   } else {
     m_ri->RequestRadarState(RADAR_STANDBY);
   }
+
+  return true;
 }
 
 void ControlsDialog::OnClearTrailsButtonClick(wxCommandEvent& event) { m_ri->ClearTrails(); }

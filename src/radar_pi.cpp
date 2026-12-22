@@ -580,7 +580,9 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool isControlPanelShortcut = key == 'C';
 
-  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut && !isOverlayShortcut && !isControlPanelShortcut)) {
+  const bool isTransmitShortcut = key == 'X';
+
+  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut && !isOverlayShortcut && !isControlPanelShortcut && !isTransmitShortcut)) {
     return false;
   }
 
@@ -655,6 +657,29 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   }
 
   RadarInfo* selectedRadar = m_radar[0];
+
+  // Toggle transmit/standby for Radar 1.
+  if (isTransmitShortcut) {
+    if (!selectedRadar->m_control || selectedRadar->m_state.GetValue() == RADAR_OFF) {
+      wxLogMessage(wxT("RADAR_PI: Transmit shortcut ignored: Radar 1 unavailable"));
+
+      return true;
+    }
+
+    if (!selectedRadar->EnsureControlDialog()) {
+      wxLogMessage(wxT("RADAR_PI: Transmit shortcut ignored: control unavailable"));
+
+      return true;
+    }
+
+    if (selectedRadar->m_control_dialog->ToggleTransmitState(false)) {
+      wxLogMessage(wxT("RADAR_PI: Radar 1 transmit/standby shortcut handled"));
+    } else {
+      wxLogMessage(wxT("RADAR_PI: Radar 1 transmit/standby shortcut ignored"));
+    }
+
+    return true;
+  }
 
   // Toggle the control panel for Radar 1.
   if (isControlPanelShortcut) {
