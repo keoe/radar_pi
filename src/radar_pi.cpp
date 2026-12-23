@@ -584,9 +584,15 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool isBearingPairShortcut = key == 'W' || key == 'P';
 
-  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) ||
+  const bool isEBLAdjustmentShortcut = key == 'S' || key == 'F' || key == 'H' || key == 'K';
+
+  const int modifiers = event.GetModifiers();
+
+  const bool validModifiers = modifiers == (wxMOD_CONTROL | wxMOD_SHIFT) || (isEBLAdjustmentShortcut && modifiers == wxMOD_CONTROL);
+
+  if (!validModifiers ||
       (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut && !isOverlayShortcut &&
-       !isControlPanelShortcut && !isTransmitShortcut && !isBearingPairShortcut)) {
+       !isControlPanelShortcut && !isTransmitShortcut && !isBearingPairShortcut && !isEBLAdjustmentShortcut)) {
     return false;
   }
 
@@ -733,6 +739,23 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
     if (!selectedRadar->ToggleKeyboardBearingPair(index)) {
       wxLogMessage(wxT("RADAR_PI: EBL/VRM%d shortcut ignored"), index + 1);
+    }
+
+    return true;
+  }
+
+  // Adjust the bearing of EBL 1 or 2.
+  if (isEBLAdjustmentShortcut) {
+    const int index = (key == 'S' || key == 'F') ? 0 : 1;
+
+    const int step = event.ShiftDown() ? 10 : 1;
+
+    const int adjustment = (key == 'S' || key == 'H') ? -step : step;
+
+    if (!selectedRadar->AdjustKeyboardEBL(index, adjustment)) {
+      wxLogMessage(wxT("RADAR_PI: EBL%d adjustment ignored: "
+                       "pair or bearing unavailable"),
+                   index + 1);
     }
 
     return true;

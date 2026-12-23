@@ -301,6 +301,7 @@ public:
     void SetMouseVrmEbl(double vrm, double ebl);
     void SetBearing(int bearing);
     bool ToggleKeyboardBearingPair(int index);
+    bool AdjustKeyboardEBL(int index, int degrees);
     void SampleCourse(int angle);
     int GetOrientation();
     void ClearTrails();

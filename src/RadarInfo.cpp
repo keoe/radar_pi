@@ -1516,6 +1516,44 @@ bool RadarInfo::ToggleKeyboardBearingPair(int index) {
   return true;
 }
 
+bool RadarInfo::AdjustKeyboardEBL(int index, int degrees) {
+  // Validate the bearing line index.
+  if (index < 0 || index >= BEARING_LINES) {
+    return false;
+  }
+
+  // Only adjust an active EBL/VRM pair.
+  if (!std::isfinite(m_vrm[index]) || m_vrm[index] <= 0.0) {
+    return false;
+  }
+
+  const int orientation = GetOrientation();
+
+  if (orientation < 0 || orientation >= ORIENTATION_NUMBER) {
+    return false;
+  }
+
+  // Do not adjust an unavailable bearing.
+  if (!std::isfinite(m_ebl[orientation][index])) {
+    return false;
+  }
+
+  const double previousBearing = m_ebl[orientation][index];
+
+  // Apply the same adjustment to all valid orientations.
+  for (int i = 0; i < ORIENTATION_NUMBER; i++) {
+    if (std::isfinite(m_ebl[i][index])) {
+      m_ebl[i][index] = MOD_DEGREES_FLOAT(m_ebl[i][index] + degrees);
+    }
+  }
+
+  wxLogMessage(wxT("RADAR_PI: Radar %d EBL%d adjustment=%d: "
+                   "bearing=%.1f -> %.1f, VRM=%.6f NM"),
+               static_cast<int>(m_radar) + 1, index + 1, degrees, previousBearing, m_ebl[orientation][index], m_vrm[index]);
+
+  return true;
+}
+
 void RadarInfo::ComputeTargetTrails() {
   static TrailRevolutionsAge maxRevs[TRAIL_ARRAY_SIZE] = {
       SECONDS_TO_REVOLUTIONS(15),  SECONDS_TO_REVOLUTIONS(30),  SECONDS_TO_REVOLUTIONS(60), SECONDS_TO_REVOLUTIONS(180),
