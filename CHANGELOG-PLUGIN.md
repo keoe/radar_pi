@@ -13,19 +13,21 @@ Sections can be: Added Changed Deprecated Removed Fixed Security.
 
 ### Added
 
-- Extend the radar emulator with simulated gain, sea clutter and rain clutter controls, including applicable automatic modes. These settings do not affect the generated radar image.
-- Add Ctrl+Shift+F10/F11/F12 keyboard shortcuts for decreasing range, selecting automatic range and increasing range of Radar 1 from the chart and radar windows. Automatic range requires radar overlay.
-- Add Ctrl+Shift+F1/F2/F3 and Ctrl+Shift+1/3 keyboard shortcuts for adjusting gain and selecting automatic gain modes for Radar 1, using radar-specific control capabilities.
-- Add Ctrl+Shift+F4/F5/F6 and Ctrl+Shift+4/6 keyboard shortcuts for adjusting sea clutter and selecting automatic sea clutter modes for Radar 1.
-- Add Ctrl+Shift+F7/F8/F9 and Ctrl+Shift+7/9 keyboard shortcuts for adjusting rain clutter and selecting automatic rain clutter modes for Radar 1 where supported.
-- Add Ctrl+Shift+A keyboard shortcut for radar target acquisition at the mouse pointer from chart and radar windows, independent of which of these windows has keyboard focus.
-- Add Ctrl+Shift+L keyboard shortcut to toggle Radar 1 overlay on the primary chart canvas from the chart and radar windows.
-- Add Ctrl+Shift+C keyboard shortcut to show or hide the Radar 1 control panel from the chart, radar and control panel windows.
-- Add Ctrl+Shift+X keyboard shortcut to toggle Radar 1 between Transmit and Standby from the chart and radar windows.
-- Add Ctrl+Shift+5 and Ctrl+Shift+8 keyboard shortcuts to turn off Sea Clutter and Rain Clutter respectively for Radar 1.
-- Add keyboard shortcuts to place and clear EBL/VRM pairs 1 and 2, using default bearing and range values when no valid cursor position is available.
-- Add independent fine and coarse keyboard adjustments of EBL 1 and EBL 2 without changing their associated VRM distances.
-- Add independent fine and coarse keyboard adjustments of VRM 1 and VRM 2 using 1% and 10% of the current radar range, without changing their associated EBL bearings.
+- Add keyboard shortcuts for radar range, gain, sea clutter,
+  rain clutter, target acquisition, radar overlay, control panel
+  visibility and transmit/standby.
+
+- Add keyboard shortcuts to place and clear EBL/VRM pairs 1 and 2,
+  including independent fine and coarse adjustments of bearing and
+  distance.
+
+- Add simulated gain, sea clutter and rain clutter controls
+  to the radar emulator.
+
+### Fixed
+
+- Correct NaN validation when rendering EBL bearing lines.
+
 
 ## [5.7.2]
 
