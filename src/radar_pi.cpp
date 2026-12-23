@@ -586,13 +586,15 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool isEBLAdjustmentShortcut = key == 'S' || key == 'F' || key == 'H' || key == 'K';
 
+  const bool isVRMAdjustmentShortcut = key == 'D' || key == 'E' || key == 'J' || key == 'U';
+
   const int modifiers = event.GetModifiers();
 
-  const bool validModifiers = modifiers == (wxMOD_CONTROL | wxMOD_SHIFT) || (isEBLAdjustmentShortcut && modifiers == wxMOD_CONTROL);
+  const bool validModifiers = modifiers == (wxMOD_CONTROL | wxMOD_SHIFT) || ((isEBLAdjustmentShortcut || isVRMAdjustmentShortcut) && modifiers == wxMOD_CONTROL);
 
-  if (!validModifiers ||
-      (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut && !isOverlayShortcut &&
-       !isControlPanelShortcut && !isTransmitShortcut && !isBearingPairShortcut && !isEBLAdjustmentShortcut)) {
+  if (!validModifiers || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut &&
+                          !isOverlayShortcut && !isControlPanelShortcut && !isTransmitShortcut && !isBearingPairShortcut &&
+                          !isEBLAdjustmentShortcut && !isVRMAdjustmentShortcut)) {
     return false;
   }
 
@@ -755,6 +757,23 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
     if (!selectedRadar->AdjustKeyboardEBL(index, adjustment)) {
       wxLogMessage(wxT("RADAR_PI: EBL%d adjustment ignored: "
                        "pair or bearing unavailable"),
+                   index + 1);
+    }
+
+    return true;
+  }
+
+  // Adjust the distance of VRM 1 or 2.
+  if (isVRMAdjustmentShortcut) {
+    const int index = (key == 'D' || key == 'E') ? 0 : 1;
+
+    const int step = event.ShiftDown() ? 10 : 1;
+
+    const int adjustment = (key == 'D' || key == 'J') ? -step : step;
+
+    if (!selectedRadar->AdjustKeyboardVRM(index, adjustment)) {
+      wxLogMessage(wxT("RADAR_PI: VRM%d adjustment ignored: "
+                       "pair or display range unavailable"),
                    index + 1);
     }
 

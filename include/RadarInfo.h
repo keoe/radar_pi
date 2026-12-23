@@ -302,6 +302,7 @@ public:
     void SetBearing(int bearing);
     bool ToggleKeyboardBearingPair(int index);
     bool AdjustKeyboardEBL(int index, int degrees);
+    bool AdjustKeyboardVRM(int index, int percent);
     void SampleCourse(int angle);
     int GetOrientation();
     void ClearTrails();

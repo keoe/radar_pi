@@ -1554,6 +1554,68 @@ bool RadarInfo::AdjustKeyboardEBL(int index, int degrees) {
   return true;
 }
 
+bool RadarInfo::AdjustKeyboardVRM(int index, int percent) {
+  // Validate the bearing line index.
+  if (index < 0 || index >= BEARING_LINES) {
+    return false;
+  }
+
+  // Only accept the supported adjustment steps.
+  if (percent != -10 && percent != -1 && percent != 1 && percent != 10) {
+    return false;
+  }
+
+  // Only adjust an active EBL/VRM pair.
+  if (!std::isfinite(m_vrm[index]) || m_vrm[index] <= 0.0) {
+    return false;
+  }
+
+  const int displayRange = GetDisplayRange();
+
+  if (displayRange <= 0) {
+    return false;
+  }
+
+  // Convert the display range from meters to nautical miles.
+  const double rangeNM = displayRange / 1852.0;
+
+  const double minimumDistance = rangeNM * 0.01;
+  const double maximumDistance = rangeNM;
+
+  const double adjustment = rangeNM * percent / 100.0;
+
+  const double previousDistance = m_vrm[index];
+  double newDistance = previousDistance;
+
+  if (percent > 0) {
+    // Do not increase a VRM already at or beyond the display range.
+    if (previousDistance < maximumDistance) {
+      newDistance = previousDistance + adjustment;
+
+      if (newDistance > maximumDistance) {
+        newDistance = maximumDistance;
+      }
+    }
+  } else {
+    // Do not increase a small VRM when decreasing its distance.
+    if (previousDistance > minimumDistance) {
+      newDistance = previousDistance + adjustment;
+
+      if (newDistance < minimumDistance) {
+        newDistance = minimumDistance;
+      }
+    }
+  }
+
+  m_vrm[index] = newDistance;
+
+  wxLogMessage(wxT("RADAR_PI: Radar %d VRM%d adjustment=%d%%: "
+                   "distance=%.6f -> %.6f NM, displayRange=%d m"),
+               static_cast<int>(m_radar) + 1, index + 1, percent, previousDistance, m_vrm[index], displayRange);
+
+  return true;
+}
+
 void RadarInfo::ComputeTargetTrails() {
   static TrailRevolutionsAge maxRevs[TRAIL_ARRAY_SIZE] = {
       SECONDS_TO_REVOLUTIONS(15),  SECONDS_TO_REVOLUTIONS(30),  SECONDS_TO_REVOLUTIONS(60), SECONDS_TO_REVOLUTIONS(180),

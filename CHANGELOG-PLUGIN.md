@@ -25,6 +25,7 @@ Sections can be: Added Changed Deprecated Removed Fixed Security.
 - Add Ctrl+Shift+5 and Ctrl+Shift+8 keyboard shortcuts to turn off Sea Clutter and Rain Clutter respectively for Radar 1.
 - Add keyboard shortcuts to place and clear EBL/VRM pairs 1 and 2, using default bearing and range values when no valid cursor position is available.
 - Add independent fine and coarse keyboard adjustments of EBL 1 and EBL 2 without changing their associated VRM distances.
+- Add independent fine and coarse keyboard adjustments of VRM 1 and VRM 2 using 1% and 10% of the current radar range, without changing their associated EBL bearings.
 
 ## [5.7.2]
 
