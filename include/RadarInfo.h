@@ -300,6 +300,7 @@ public:
     void SetMousePosition(GeoPosition pos);
     void SetMouseVrmEbl(double vrm, double ebl);
     void SetBearing(int bearing);
+    bool ToggleKeyboardBearingPair(int index);
     void SampleCourse(int angle);
     int GetOrientation();
     void ClearTrails();

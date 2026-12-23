@@ -44,6 +44,7 @@
 #include "TrailBuffer.h"
 #include "drawutil.h"
 #include "radar_pi.h"
+#include <cmath>
 
 PLUGIN_BEGIN_NAMESPACE
 
@@ -1419,6 +1420,100 @@ void RadarInfo::SetBearing(int bearing) {
     m_vrm[bearing] = local_distance(radar_pos, m_mouse_pos);
     m_ebl[orientation][bearing] = local_bearing(radar_pos, m_mouse_pos);
   }
+}
+
+bool RadarInfo::ToggleKeyboardBearingPair(int index) {
+  // Validate the bearing line index.
+  if (index < 0 || index >= BEARING_LINES) {
+    return false;
+  }
+
+  // Clear an active pair using the existing logic.
+  if (!isnan(m_vrm[index])) {
+    SetBearing(index);
+
+    wxLogMessage(wxT("RADAR_PI: EBL/VRM%d cleared for Radar %d"), index + 1, static_cast<int>(m_radar) + 1);
+
+    return true;
+  }
+
+  const int orientation = GetOrientation();
+  const int displayRange = GetDisplayRange();
+
+  if (orientation < 0 || orientation >= ORIENTATION_NUMBER || displayRange <= 0) {
+    return false;
+  }
+
+  // Default values in the current display orientation.
+  double bearing = index == 0 ? 315.0 : 45.0;
+  double distance = (displayRange / 1852.0) * (index == 0 ? 0.4 : 0.6);
+
+  const wxChar *source = wxT("default");
+
+  // Reference directions for the supported orientations.
+  double reference[ORIENTATION_NUMBER];
+
+  for (int i = 0; i < ORIENTATION_NUMBER; i++) {
+    reference[i] = NAN;
+  }
+
+  reference[ORIENTATION_NORTH_UP] = 0.0;
+
+  if (m_pi->GetHeadingSource() != HEADING_NONE) {
+    reference[ORIENTATION_HEAD_UP] = m_pi->GetHeadingTrue();
+  }
+
+  reference[ORIENTATION_STABILIZED_UP] = m_course;
+  reference[ORIENTATION_COG_UP] = m_pi->GetCOG();
+
+  // Prefer a valid previously selected radar cursor.
+  if (std::isfinite(m_mouse_vrm) && m_mouse_vrm > 0.0 && std::isfinite(m_mouse_ebl[orientation])) {
+    distance = m_mouse_vrm;
+    bearing = m_mouse_ebl[orientation];
+    source = wxT("radar cursor");
+
+  } else if (isnan(m_mouse_vrm) && std::isfinite(m_mouse_pos.lat) && std::isfinite(m_mouse_pos.lon) &&
+             std::isfinite(reference[orientation])) {
+    // Use a previously selected geographic position.
+    GeoPosition radar_pos;
+
+    if (GetRadarPosition(&radar_pos)) {
+      const double cursorDistance = local_distance(radar_pos, m_mouse_pos);
+
+      const double cursorBearing = local_bearing(radar_pos, m_mouse_pos);
+
+      if (std::isfinite(cursorDistance) && cursorDistance > 0.0 && std::isfinite(cursorBearing)) {
+        distance = cursorDistance;
+        bearing = cursorBearing - reference[orientation];
+        source = wxT("chart cursor");
+      }
+    }
+  }
+
+  // Clear old orientation values before placing the new pair.
+  for (int i = 0; i < ORIENTATION_NUMBER; i++) {
+    m_ebl[i][index] = NAN;
+  }
+
+  m_vrm[index] = distance;
+  m_ebl[orientation][index] = MOD_DEGREES_FLOAT(bearing);
+
+  // Populate other orientations when their references are valid.
+  if (std::isfinite(reference[orientation])) {
+    const double trueBearing = MOD_DEGREES_FLOAT(bearing + reference[orientation]);
+
+    for (int i = 0; i < ORIENTATION_NUMBER; i++) {
+      if (std::isfinite(reference[i])) {
+        m_ebl[i][index] = MOD_DEGREES_FLOAT(trueBearing - reference[i]);
+      }
+    }
+  }
+
+  wxLogMessage(wxT("RADAR_PI: EBL/VRM%d placed for Radar %d from %s: "
+                   "bearing=%.1f distance=%.6f NM"),
+               index + 1, static_cast<int>(m_radar) + 1, source, m_ebl[orientation][index], m_vrm[index]);
+
+  return true;
 }
 
 void RadarInfo::ComputeTargetTrails() {

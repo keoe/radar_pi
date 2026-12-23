@@ -515,7 +515,7 @@ void RadarCanvas::Render_EBL_VRM(const wxSize &clientSize, float radius) {
     glLineWidth(1.0);
     if (!isnan(m_ri->m_vrm[b])) {
       float scale = m_ri->m_vrm[b] * 1852.0 * radius / display_range;
-      if (m_ri->m_ebl[orientation][b] != nanl("")) {
+      if (!isnan(m_ri->m_ebl[orientation][b])) {
         float angle = (float)deg2rad(m_ri->m_ebl[orientation][b]);
         x = center_x + sinf(angle) * radius * 2.;
         y = center_y - cosf(angle) * radius * 2.;

@@ -582,7 +582,11 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool isTransmitShortcut = key == 'X';
 
-  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut && !isOverlayShortcut && !isControlPanelShortcut && !isTransmitShortcut)) {
+  const bool isBearingPairShortcut = key == 'W' || key == 'P';
+
+  if (event.GetModifiers() != (wxMOD_CONTROL | wxMOD_SHIFT) ||
+      (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut && !isOverlayShortcut &&
+       !isControlPanelShortcut && !isTransmitShortcut && !isBearingPairShortcut)) {
     return false;
   }
 
@@ -720,6 +724,17 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   // Only change range when the radar is transmitting.
   if (selectedRadar->m_state.GetValue() != RADAR_TRANSMIT) {
     wxLogMessage(wxT("RADAR_PI: Keyboard shortcut ignored: radar not transmitting"));
+    return true;
+  }
+
+  // Toggle EBL/VRM pair 1 or 2.
+  if (isBearingPairShortcut) {
+    const int index = key == 'W' ? 0 : 1;
+
+    if (!selectedRadar->ToggleKeyboardBearingPair(index)) {
+      wxLogMessage(wxT("RADAR_PI: EBL/VRM%d shortcut ignored"), index + 1);
+    }
+
     return true;
   }
 
