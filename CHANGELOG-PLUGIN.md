@@ -24,6 +24,13 @@ Sections can be: Added Changed Deprecated Removed Fixed Security.
 - Add simulated gain, sea clutter and rain clutter controls
   to the radar emulator.
 
+- Add four independently adjustable parallel index (PI) lines
+  with true and relative bearings, signed perpendicular offsets,
+  individual visibility, selectable colour mode, bearing and
+  offset readouts, control panel, keyboard shortcuts and mouse
+  interaction, including heading-loss handling and restoration
+  of default settings on restart.
+
 ### Fixed
 
 - Correct NaN validation when rendering EBL bearing lines.

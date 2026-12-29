@@ -216,6 +216,32 @@ public:
 
     double m_ebl[ORIENTATION_NUMBER][BEARING_LINES];
     double m_vrm[BEARING_LINES];
+
+    // Parallel index lines.
+    enum class ParallelIndexReference { True, Relative };
+
+    struct ParallelIndexLine {
+      bool visible = false;
+      double bearing = 0.0;
+      double offset_nm = 0.0;
+
+      unsigned char red = 255;
+      unsigned char green = 255;
+      unsigned char blue = 255;
+    };
+
+    static constexpr int PI_LINE_COUNT = 4;
+
+    ParallelIndexReference m_parallel_index_reference =
+        ParallelIndexReference::True;
+
+    bool m_parallel_index_all_white = true;
+
+    ParallelIndexLine m_parallel_index_lines[PI_LINE_COUNT];
+
+    // Currently selected parallel index line.
+    int m_active_parallel_index = 0;
+
     receive_statistics m_statistics;
 
     struct line_history {
@@ -240,6 +266,31 @@ public:
 
     RadarInfo(radar_pi* pi, int radar);
     ~RadarInfo();
+
+    // Parallel index line controls.
+    bool SetParallelIndexVisible(int index, bool visible);
+
+    bool SetParallelIndexBearing(int index, double bearing);
+    bool AdjustParallelIndexBearing(int index, double degrees);
+
+    bool SetParallelIndexOffset(int index, double offset_nm);
+    bool AdjustParallelIndexOffset(int index, double adjustment_nm);
+    bool GetParallelIndexDisplayBearing(int index, double& display_bearing);
+
+    bool SetParallelIndexColor(int index, int red, int green, int blue);
+    bool SetParallelIndexReference(ParallelIndexReference reference);
+    bool SetParallelIndexRelativeWithoutHeading();
+    bool ToggleParallelIndexVisible(int index);
+    void SetAllParallelIndexVisible(bool visible);
+    void ToggleAllParallelIndexVisible();
+    bool SetActiveParallelIndex(int index);
+    int GetActiveParallelIndex() const;
+
+    bool GetParallelIndexAllWhite() const { return m_parallel_index_all_white; }
+
+    void SetParallelIndexAllWhite(bool allWhite) {
+      m_parallel_index_all_white = allWhite;
+    }
 
     bool Init();
     void SetName(wxString name);

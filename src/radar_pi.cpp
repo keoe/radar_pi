@@ -52,6 +52,7 @@
 #include <wx/window.h>
 #include <wx/glcanvas.h>
 #include "RadarCanvas.h"
+#include <cmath>
 
 namespace RadarPlugin {
 using ::NMEA0183;
@@ -259,6 +260,7 @@ int radar_pi::Init(void) {
   m_cog_timeout = now;
   m_cog = 0.;
   m_COGAvg = 0.;
+  m_parallel_index_cog_valid_until = 0;
   m_heading_source = HEADING_NONE;
   m_vp_rotation = 0.;
   m_arpa_max_range = BASE_ARPA_DIST;
@@ -590,11 +592,27 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const int modifiers = event.GetModifiers();
 
-  const bool validModifiers = modifiers == (wxMOD_CONTROL | wxMOD_SHIFT) || ((isEBLAdjustmentShortcut || isVRMAdjustmentShortcut) && modifiers == wxMOD_CONTROL);
+  // Direct selection of PI lines 1 to 4.
+  // Require Ctrl without Shift to distinguish these shortcuts
+  // from the existing gain and sea clutter shortcuts.
+  const bool isPISelectionShortcut = modifiers == wxMOD_CONTROL && (key == WXK_F1 || key == WXK_F2 || key == WXK_F3 || key == WXK_F4);
 
-  if (!validModifiers || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut &&
-                          !isOverlayShortcut && !isControlPanelShortcut && !isTransmitShortcut && !isBearingPairShortcut &&
-                          !isEBLAdjustmentShortcut && !isVRMAdjustmentShortcut)) {
+  // Toggle visibility of the active PI line or all PI lines.
+  const bool isPIVisibilityShortcut = modifiers == wxMOD_CONTROL && (key == WXK_F9 || key == WXK_F10);
+
+  // Adjust the bearing or offset of the active PI line.
+  // Require Ctrl without Shift to preserve existing radar shortcuts.
+  const bool isPIAdjustmentShortcut = modifiers == wxMOD_CONTROL && (key == WXK_F5 || key == WXK_F6 || key == '5' || key == '6' ||
+                                                                     key == WXK_F7 || key == WXK_F8 || key == '7' || key == '8');
+
+  const bool validModifiers = modifiers == (wxMOD_CONTROL | wxMOD_SHIFT) ||
+                              ((isEBLAdjustmentShortcut || isVRMAdjustmentShortcut) && modifiers == wxMOD_CONTROL) ||
+                              isPISelectionShortcut || isPIVisibilityShortcut || isPIAdjustmentShortcut;
+
+  if (!validModifiers ||
+      (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut && !isOverlayShortcut &&
+       !isControlPanelShortcut && !isTransmitShortcut && !isBearingPairShortcut && !isEBLAdjustmentShortcut &&
+       !isVRMAdjustmentShortcut && !isPISelectionShortcut && !isPIVisibilityShortcut && !isPIAdjustmentShortcut)) {
     return false;
   }
 
@@ -669,6 +687,154 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   }
 
   RadarInfo* selectedRadar = m_radar[0];
+
+  // Select an individual Parallel Index line on Radar 1.
+  // Selection is allowed in both Standby and Transmitting.
+  if (isPISelectionShortcut) {
+    const int index = key - WXK_F1;
+
+    if (selectedRadar->SetActiveParallelIndex(index)) {
+      // Update an existing visible control panel without
+      // opening or creating a control dialog.
+      if (selectedRadar->m_control_dialog && selectedRadar->m_control_dialog->IsShown()) {
+        selectedRadar->m_control_dialog->UpdateControlValues(false);
+      }
+
+      wxLogMessage(wxT("RADAR_PI: Radar 1 PI selection shortcut: PI%d active"), index + 1);
+
+    } else {
+      wxLogMessage(wxT("RADAR_PI: Radar 1 PI selection shortcut rejected"));
+    }
+
+    return true;
+  }
+
+  // Toggle the visibility of Parallel Index lines on Radar 1.
+  // Visibility can be configured in both Standby and Transmitting.
+  if (isPIVisibilityShortcut) {
+    if (key == WXK_F9) {
+      // Toggle the currently selected PI line.
+      const int index = selectedRadar->GetActiveParallelIndex();
+
+      if (!selectedRadar->ToggleParallelIndexVisible(index)) {
+        wxLogMessage(wxT("RADAR_PI: Radar 1 PI visibility shortcut rejected"));
+
+        return true;
+      }
+
+      wxLogMessage(wxT("RADAR_PI: Radar 1 PI%d visibility shortcut: %s"), index + 1,
+                   selectedRadar->m_parallel_index_lines[index].visible ? wxT("On") : wxT("Off"));
+
+    } else {
+      // Toggle all PI lines.
+      selectedRadar->ToggleAllParallelIndexVisible();
+
+      wxLogMessage(wxT("RADAR_PI: Radar 1 all PI lines visibility shortcut: %s"),
+                   selectedRadar->m_parallel_index_lines[0].visible ? wxT("On") : wxT("Off"));
+    }
+
+    // Update an existing visible control panel without
+    // opening or creating a control dialog.
+    if (selectedRadar->m_control_dialog && selectedRadar->m_control_dialog->IsShown()) {
+      selectedRadar->m_control_dialog->UpdateControlValues(false);
+    }
+
+    return true;
+  }
+
+  // Adjust the active Parallel Index line on Radar 1.
+  // Adjustments are allowed in both Standby and Transmitting.
+  if (isPIAdjustmentShortcut) {
+    const int index = selectedRadar->GetActiveParallelIndex();
+
+    // Validate the active PI line before accessing its data.
+    if (index < 0 || index >= RadarInfo::PI_LINE_COUNT) {
+      wxLogMessage(wxT("RADAR_PI: Radar 1 PI adjustment shortcut rejected"));
+
+      return true;
+    }
+
+    double adjustment = 0.0;
+    bool bearingAdjustment = true;
+
+    // Determine the requested adjustment.
+    switch (key) {
+      case WXK_F5:
+        adjustment = -1.0;
+        break;
+
+      case WXK_F6:
+        adjustment = 1.0;
+        break;
+
+      case '5':
+        adjustment = -10.0;
+        break;
+
+      case '6':
+        adjustment = 10.0;
+        break;
+
+      case WXK_F7:
+        bearingAdjustment = false;
+        adjustment = -0.01;
+        break;
+
+      case WXK_F8:
+        bearingAdjustment = false;
+        adjustment = 0.01;
+        break;
+
+      case '7':
+        bearingAdjustment = false;
+        adjustment = -0.10;
+        break;
+
+      case '8':
+        bearingAdjustment = false;
+        adjustment = 0.10;
+        break;
+
+      default:
+        return true;
+    }
+
+    // Use the same data model methods as the control panel.
+    bool adjusted = false;
+
+    if (bearingAdjustment) {
+      adjusted = selectedRadar->AdjustParallelIndexBearing(index, adjustment);
+    } else {
+      adjusted = selectedRadar->AdjustParallelIndexOffset(index, adjustment);
+    }
+
+    if (!adjusted) {
+      wxLogMessage(wxT("RADAR_PI: Radar 1 PI%d adjustment shortcut rejected"), index + 1);
+
+      return true;
+    }
+
+    // Log the resulting bearing or offset.
+    const auto& line = selectedRadar->m_parallel_index_lines[index];
+
+    if (bearingAdjustment) {
+      wxLogMessage(wxT("RADAR_PI: Radar 1 PI%d bearing shortcut: "
+                       "adjustment=%+.1f bearing=%.1f"),
+                   index + 1, adjustment, line.bearing);
+    } else {
+      wxLogMessage(wxT("RADAR_PI: Radar 1 PI%d offset shortcut: "
+                       "adjustment=%+.2f NM offset=%+.2f NM"),
+                   index + 1, adjustment, line.offset_nm);
+    }
+
+    // Update an existing visible control panel without
+    // opening or creating a control dialog.
+    if (selectedRadar->m_control_dialog && selectedRadar->m_control_dialog->IsShown()) {
+      selectedRadar->m_control_dialog->UpdateControlValues(false);
+    }
+
+    return true;
+  }
 
   // Toggle transmit/standby for Radar 1.
   if (isTransmitShortcut) {
@@ -1349,6 +1515,57 @@ void radar_pi::CheckGuardZoneBogeys(void) {
   if (m_bogey_dialog) {
     m_bogey_dialog->ShowBogeys(text, bogeys_found, m_guard_bogey_confirmed);
   }
+}
+
+bool radar_pi::GetParallelIndexHeading(double& heading) {
+  wxCriticalSectionLocker lock(m_exclusive);
+
+  const time_t now = time(0);
+
+  switch (m_heading_source) {
+    case HEADING_FIX_HDT:
+    case HEADING_NMEA_HDT:
+    case HEADING_RADAR_HDT:
+      if (TIMED_OUT(now, m_hdt_timeout)) {
+        return false;
+      }
+      break;
+
+    case HEADING_FIX_HDM:
+    case HEADING_NMEA_HDM:
+    case HEADING_RADAR_HDM:
+      if (TIMED_OUT(now, m_hdm_timeout) || m_var_source == VARIATION_SOURCE_NONE || TIMED_OUT(now, m_var_timeout) ||
+          !std::isfinite(m_var)) {
+        return false;
+      }
+      break;
+
+    case HEADING_NONE:
+    case HEADING_FIX_COG:
+    case HEADING_FIXED:
+    default:
+      return false;
+  }
+
+  if (!std::isfinite(m_hdt)) {
+    return false;
+  }
+
+  heading = m_hdt;
+  return true;
+}
+
+bool radar_pi::GetParallelIndexCOG(double& cog) {
+  wxCriticalSectionLocker lock(m_exclusive);
+
+  const time_t now = time(0);
+
+  if (m_parallel_index_cog_valid_until == 0 || TIMED_OUT(now, m_parallel_index_cog_valid_until) || !std::isfinite(m_cog)) {
+    return false;
+  }
+
+  cog = m_cog;
+  return true;
 }
 
 void radar_pi::SetRadarHeading(double heading, bool isTrue) {
@@ -2487,6 +2704,14 @@ void radar_pi::SetPositionFixEx(PlugIn_Position_Fix_Ex& pfix) {
     m_cog_timeout = now + m_COGAvgSec;
     m_cog = m_COGAvg;
   }
+
+  // Track the validity of COG independently of its averaging interval.
+  if (std::isfinite(pfix.Cog) && pfix.FixTime > 0 && pfix.FixTime <= now && !TIMED_OUT(now, pfix.FixTime + WATCHDOG_TIMEOUT)) {
+    m_parallel_index_cog_valid_until = pfix.FixTime + WATCHDOG_TIMEOUT;
+  } else {
+    m_parallel_index_cog_valid_until = 0;
+  }
+
   if (pfix.FixTime <= 0 || TIMED_OUT(now, pfix.FixTime + WATCHDOG_TIMEOUT) || pfix.FixTime > now) {
     return;
   }

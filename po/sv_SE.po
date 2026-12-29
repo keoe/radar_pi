@@ -1,9 +1,9 @@
-#: src\RadarInfo.cpp:246
+#: src\RadarInfo.cpp:255 src\radar_pi.cpp:1825
 msgid ""
 msgstr ""
 "Project-Id-Version: opencpn\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-08-11 10:26+0200\n"
+"POT-Creation-Date: 2026-12-29 12:31+0100\n"
 "PO-Revision-Date: 2024-08-19 17:19\n"
 "Last-Translator: \n"
 "Language-Team: Swedish\n"
@@ -18,778 +18,939 @@ msgstr ""
 "X-Crowdin-File: /plugins/radar_pi/po/radar_pi.pot\n"
 "X-Crowdin-File-ID: 272\n"
 
-#: src\ControlsDialog.cpp:246 src\ControlsDialog.cpp:690 src\RadarCanvas.cpp:205
-#: src\RadarInfo.cpp:1539 src\raymarine\RaymarineReceive.cpp:395
-#: src\raymarine\RaymarineReceive.cpp:798 include\SoftwareControlSet.h:50
-#: include\SoftwareControlSet.h:173 include\SoftwareControlSet.h:179
-#: include\navico\NavicoControlSet.h:56 include\navico\NavicoControlSet.h:62
-#: include\navico\NavicoControlSet.h:68 include\navico\NavicoControlSet.h:86
-#: include\raymarine\RME120ControlSet.h:58
-#: include\raymarine\RME120ControlSet.h:64
-#: include\raymarine\RMQuantumControlSet.h:58
-#: include\raymarine\RMQuantumControlSet.h:64
+#: src\ControlsDialog.cpp:273 src\ControlsDialog.cpp:715
+#: src\ControlsDialog.cpp:1193 src\ControlsDialog.cpp:1823
+#: src\RadarCanvas.cpp:227 src\RadarInfo.cpp:2085
+#: src\raymarine\RaymarineReceive.cpp:395
+#: src\raymarine\RaymarineReceive.cpp:798 include\SoftwareControlSet.h:42
+#: include\SoftwareControlSet.h:141 include\SoftwareControlSet.h:144
+#: include\navico\NavicoControlSet.h:55 include\navico\NavicoControlSet.h:58
+#: include\navico\NavicoControlSet.h:61 include\navico\NavicoControlSet.h:70
+#: include\raymarine\RME120ControlSet.h:56
+#: include\raymarine\RME120ControlSet.h:59
+#: include\raymarine\RMQuantumControlSet.h:57
+#: include\raymarine\RMQuantumControlSet.h:60
 msgid "Off"
 msgstr "Av"
 
-#: src\ControlsDialog.cpp:288 src\ControlsDialog.cpp:292
-#: src\ControlsDialog.cpp:686 src\RadarCanvas.cpp:220 src\RadarInfo.cpp:1253
-#: include\SoftwareControlSet.h:44
+#: src\ControlsDialog.cpp:315 src\ControlsDialog.cpp:319
+#: src\ControlsDialog.cpp:711 src\RadarCanvas.cpp:242 src\RadarInfo.cpp:1296
+#: include\SoftwareControlSet.h:39
 msgid "Auto"
 msgstr "Auto"
 
-#: src\ControlsDialog.cpp:401
+#: src\ControlsDialog.cpp:428
 msgid "Arc"
 msgstr "Sektor"
 
-#: src\ControlsDialog.cpp:402
+#: src\ControlsDialog.cpp:429
 msgid "Circle"
 msgstr "Cirkel"
 
-#: src\ControlsDialog.cpp:482
+#: src\ControlsDialog.cpp:509
 msgid "Guard Zone 1 Green"
 msgstr "Bevakningszon 1 grön"
 
-#: src\ControlsDialog.cpp:485
+#: src\ControlsDialog.cpp:512
 msgid "Guard Zone 2 Blue"
 msgstr "Bevakningszon 2 Blå"
 
-#: src\ControlsDialog.cpp:528 src\ControlsDialog.cpp:538
-#: include\GuardZoneBogey.h:54
+#: src\ControlsDialog.cpp:555 src\ControlsDialog.cpp:565
+#: include\GuardZoneBogey.h:55
 msgid "Alarm"
 msgstr "Larm"
 
-#: src\ControlsDialog.cpp:531 src\ControlsDialog.cpp:541
+#: src\ControlsDialog.cpp:558 src\ControlsDialog.cpp:568
 msgid "Arpa"
 msgstr "Arpa"
 
-#: src\ControlsDialog.cpp:534 src\ControlsDialog.cpp:544
+#: src\ControlsDialog.cpp:561 src\ControlsDialog.cpp:571
 msgid " Off"
 msgstr " Av"
 
-#: src\ControlsDialog.cpp:547 src\ControlsDialog.cpp:550
+#: src\ControlsDialog.cpp:574 src\ControlsDialog.cpp:577
 msgid "Guard zone"
 msgstr "Larmzon"
 
-#: src\ControlsDialog.cpp:579
+#: src\ControlsDialog.cpp:606
 msgid "Back"
 msgstr "Bakåt"
 
-#: src\ControlsDialog.cpp:597
+#: src\ControlsDialog.cpp:624
 msgid "Antenna starboard of GPS"
 msgstr "Antennen styrbord om GPS"
 
-#: src\ControlsDialog.cpp:598 src\ControlsDialog.cpp:907
+#: src\ControlsDialog.cpp:625 src\ControlsDialog.cpp:946
 msgid "Local interference rej."
 msgstr "Hindra Interferens"
 
-#: src\ControlsDialog.cpp:599
+#: src\ControlsDialog.cpp:626
 msgid "Off/Relative/True trails"
 msgstr "Spår-Av/Relativ/Sann"
 
-#: src\ControlsDialog.cpp:600 src\ControlsDialog.cpp:1130
+#: src\ControlsDialog.cpp:627 src\ControlsDialog.cpp:1274
 msgid "Overlay transparency"
 msgstr "Överlagd transparens"
 
-#: src\ControlsDialog.cpp:601 src\ControlsDialog.cpp:1240
+#: src\ControlsDialog.cpp:628 src\ControlsDialog.cpp:1384
 msgid "Timed Transmit"
 msgstr "Aktiv tid"
 
-#: src\ControlsDialog.cpp:667
+#: src\ControlsDialog.cpp:694
 msgid "Value"
 msgstr "Värde"
 
-#: src\ControlsDialog.cpp:707
+#: src\ControlsDialog.cpp:732
 msgid "Noise rejection"
 msgstr "Brusfilter"
 
-#: src\ControlsDialog.cpp:712
+#: src\ControlsDialog.cpp:737
 msgid "Threshold"
 msgstr "Tröskelvärde"
 
-#: src\ControlsDialog.cpp:718
+#: src\ControlsDialog.cpp:743
 msgid "Target expansion"
 msgstr "Målförstoring"
 
-#: src\ControlsDialog.cpp:725
+#: src\ControlsDialog.cpp:750
 msgid "STC"
 msgstr "STC"
 
-#: src\ControlsDialog.cpp:731
+#: src\ControlsDialog.cpp:756
 msgid "Fine tune"
 msgstr "Fininställning"
 
-#: src\ControlsDialog.cpp:738
+#: src\ControlsDialog.cpp:763
 msgid "Coarse tune"
 msgstr "Grovinställning"
 
-#: src\ControlsDialog.cpp:744
+#: src\ControlsDialog.cpp:769
 msgid "STC curve"
 msgstr "STC kurva"
 
-#: src\ControlsDialog.cpp:751
+#: src\ControlsDialog.cpp:776
 msgid "Interference rejection"
 msgstr "Egenavstörning"
 
-#: src\ControlsDialog.cpp:758
+#: src\ControlsDialog.cpp:783
 msgid "Target separation"
 msgstr "Målseparation"
 
-#: src\ControlsDialog.cpp:766
+#: src\ControlsDialog.cpp:791
 msgid "Fast scan"
 msgstr "Snabb skanning"
 
-#: src\ControlsDialog.cpp:773
+#: src\ControlsDialog.cpp:798
 msgid "Target boost"
 msgstr "Målförstärkning"
 
-#: src\ControlsDialog.cpp:778
+#: src\ControlsDialog.cpp:803
 msgid "Installation"
 msgstr "Installation"
 
-#: src\ControlsDialog.cpp:782
+#: src\ControlsDialog.cpp:807
 msgid "Preferences"
 msgstr "Inställningar"
 
-#: src\ControlsDialog.cpp:799
+#: src\ControlsDialog.cpp:824
 msgid "Bearing alignment"
 msgstr "Justering av riktning"
 
-#: src\ControlsDialog.cpp:806
+#: src\ControlsDialog.cpp:831
 msgid "Range adjustment"
 msgstr "Avståndsjustering"
 
-#: src\ControlsDialog.cpp:814
+#: src\ControlsDialog.cpp:839
 msgid "Display timing"
 msgstr "Visa timing"
 
-#: src\ControlsDialog.cpp:820
+#: src\ControlsDialog.cpp:845
 msgid "Main bang suppression"
 msgstr "Undertryck Startpuls (Main Bang)"
 
-#: src\ControlsDialog.cpp:831
+#: src\ControlsDialog.cpp:856
 msgid "No-transmit Zones"
 msgstr "Zoner utan täckning"
 
-#: src\ControlsDialog.cpp:841 src\ControlsDialog.cpp:863
+#: src\ControlsDialog.cpp:866 src\ControlsDialog.cpp:888
 msgid "No transmit start"
 msgstr "Tx Stop"
 
-#: src\ControlsDialog.cpp:852 src\ControlsDialog.cpp:873
+#: src\ControlsDialog.cpp:877 src\ControlsDialog.cpp:898
 msgid "No transmit end"
 msgstr "Tx Start"
 
-#: src\ControlsDialog.cpp:883
+#: src\ControlsDialog.cpp:908
 msgid "Antenna height"
 msgstr "Antennens höjd"
 
-#: src\ControlsDialog.cpp:884 src\ControlsDialog.cpp:892
-#: src\ControlsDialog.cpp:900
+#: src\ControlsDialog.cpp:909 src\ControlsDialog.cpp:917
+#: src\ControlsDialog.cpp:925
 msgid "m"
 msgstr "m"
 
-#: src\ControlsDialog.cpp:891
+#: src\ControlsDialog.cpp:916
 msgid "Antenna forward"
 msgstr "Antennen framför"
 
-#: src\ControlsDialog.cpp:892 src\ControlsDialog.cpp:900
+#: src\ControlsDialog.cpp:917 src\ControlsDialog.cpp:925
 msgid "relative to GPS"
 msgstr "relativt GPS"
 
-#: src\ControlsDialog.cpp:892
+#: src\ControlsDialog.cpp:917
 msgid "negative = behind"
 msgstr "negativ = bakom"
 
-#: src\ControlsDialog.cpp:899
+#: src\ControlsDialog.cpp:924
 msgid "Antenna starboard"
 msgstr "Antenn styrbord om"
 
-#: src\ControlsDialog.cpp:900
+#: src\ControlsDialog.cpp:925
 msgid "negative = port"
 msgstr "negativ = babord"
 
-#: src\ControlsDialog.cpp:914
+#: src\ControlsDialog.cpp:932
+msgid "Antenna size"
+msgstr ""
+
+#: src\ControlsDialog.cpp:938
+msgid "Parking angle"
+msgstr ""
+
+#: src\ControlsDialog.cpp:953
 msgid "Side lobe suppression"
 msgstr "Undertryck sidolober"
 
-#: src\ControlsDialog.cpp:921
+#: src\ControlsDialog.cpp:960
 msgid "Main bang size"
 msgstr "Dämpa eget spår"
 
-#: src\ControlsDialog.cpp:922
+#: src\ControlsDialog.cpp:961
 msgid "pixels"
 msgstr "pixlar"
 
-#: src\ControlsDialog.cpp:928
+#: src\ControlsDialog.cpp:967
 msgid "Accent light"
 msgstr "Spotlight"
 
-#: src\ControlsDialog.cpp:943 src\ControlsDialog.cpp:1304
+#: src\ControlsDialog.cpp:982 src\ControlsDialog.cpp:1448
 msgid "Guard zones"
 msgstr "Larmzoner"
 
-#: src\ControlsDialog.cpp:946
+#: src\ControlsDialog.cpp:985
 msgid "Zone type"
 msgstr "Zontyp"
 
-#: src\ControlsDialog.cpp:957
+#: src\ControlsDialog.cpp:996
 msgid "Inner range"
 msgstr "Inre gräns"
 
-#: src\ControlsDialog.cpp:964
+#: src\ControlsDialog.cpp:1003
 msgid "Outer range"
 msgstr "Yttre gräns"
 
-#: src\ControlsDialog.cpp:971
+#: src\ControlsDialog.cpp:1010
 msgid "Start bearing"
 msgstr "Från bäring"
 
-#: src\ControlsDialog.cpp:978
+#: src\ControlsDialog.cpp:1017
 msgid "End bearing"
 msgstr "Till bäring"
 
-#: src\ControlsDialog.cpp:986
+#: src\ControlsDialog.cpp:1025
 msgid "ARPA On"
 msgstr "ARPA på"
 
-#: src\ControlsDialog.cpp:991
+#: src\ControlsDialog.cpp:1030
 msgid "Alarm On"
 msgstr "Larm på"
 
-#: src\ControlsDialog.cpp:1008
+#: src\ControlsDialog.cpp:1047
 msgid "Range"
 msgstr "Räckvidd"
 
-#: src\ControlsDialog.cpp:1014 src\RadarCanvas.cpp:184
+#: src\ControlsDialog.cpp:1053 src\RadarCanvas.cpp:205
 msgid "Gain"
 msgstr "Förstärkning"
 
-#: src\ControlsDialog.cpp:1021
+#: src\ControlsDialog.cpp:1060
 msgid "Color Gain"
 msgstr "Färgintensitet"
 
-#: src\ControlsDialog.cpp:1027
+#: src\ControlsDialog.cpp:1066
 msgid "Sea clutter"
 msgstr "Sjöfilter"
 
-#: src\ControlsDialog.cpp:1033
+#: src\ControlsDialog.cpp:1072
 msgid "Sea state"
 msgstr "Havstillstånd"
 
-#: src\ControlsDialog.cpp:1039
+#: src\ControlsDialog.cpp:1078
 msgid "Rain clutter"
 msgstr "Regnfilter"
 
-#: src\ControlsDialog.cpp:1045
+#: src\ControlsDialog.cpp:1084
 msgid "FTC"
 msgstr "FTC"
 
-#: src\ControlsDialog.cpp:1051
+#: src\ControlsDialog.cpp:1090
 msgid "Mode"
 msgstr "Läge"
 
-#: src\ControlsDialog.cpp:1058
+#: src\ControlsDialog.cpp:1097
 msgid "All_To_Auto"
 msgstr "Allt_till_ Auto"
 
-#: src\ControlsDialog.cpp:1074
+#: src\ControlsDialog.cpp:1113
 msgid "Clear cursor"
 msgstr "Rensa pekare"
 
-#: src\ControlsDialog.cpp:1078
+#: src\ControlsDialog.cpp:1117
 msgid "Acquire Target"
 msgstr "Skapa MARPA-mål"
 
-#: src\ControlsDialog.cpp:1082
+#: src\ControlsDialog.cpp:1121
 msgid "Delete target"
 msgstr "Släck ARPA-mål"
 
-#: src\ControlsDialog.cpp:1086
+#: src\ControlsDialog.cpp:1125
 msgid "Delete all targets"
 msgstr "Släck alla ARPA-mål"
 
-#: src\ControlsDialog.cpp:1091 src\ControlsDialog.cpp:2215
+#: src\ControlsDialog.cpp:1130 src\ControlsDialog.cpp:2833
 msgid "Place EBL/VRM"
 msgstr "Placera EBL/VRM"
 
-#: src\ControlsDialog.cpp:1121
+#: src\ControlsDialog.cpp:1139 src\ControlsDialog.cpp:1154
+msgid "Parallel Index"
+msgstr "Parallellindex"
+
+#: src\ControlsDialog.cpp:1158 src\ControlsDialog.cpp:1781
+msgid "Bearing reference"
+msgstr "Bäringsreferens"
+
+#: src\ControlsDialog.cpp:1158 src\ControlsDialog.cpp:1768
+#: include\SoftwareControlSet.h:136
+msgid "True"
+msgstr "Sann"
+
+#: src\ControlsDialog.cpp:1169 src\ControlsDialog.cpp:1750
+msgid "Line colours"
+msgstr "Linjefärger"
+
+#: src\ControlsDialog.cpp:1169 src\ControlsDialog.cpp:1754
+msgid "All white"
+msgstr "Alla vita"
+
+#: src\ControlsDialog.cpp:1176
+msgid "Show All"
+msgstr "Visa alla"
+
+#: src\ControlsDialog.cpp:1178
+msgid "Hide All"
+msgstr "Dölj alla"
+
+#: src\ControlsDialog.cpp:1218 src\ControlsDialog.cpp:1852
+msgid "Bearing"
+msgstr "Bäring"
+
+#: src\ControlsDialog.cpp:1231 src\ControlsDialog.cpp:1857
+msgid "Offset"
+msgstr "Avstånd"
+
+#: src\ControlsDialog.cpp:1265
 msgid "Overlay "
 msgstr "Överlagd skärm "
 
-#: src\ControlsDialog.cpp:1135
+#: src\ControlsDialog.cpp:1279
 msgid "Info"
 msgstr "Info"
 
-#: src\ControlsDialog.cpp:1153
+#: src\ControlsDialog.cpp:1297
 msgid "AIS/ARPA on PPI"
 msgstr "AIS/ARPA på PPI"
 
-#: src\ControlsDialog.cpp:1161
+#: src\ControlsDialog.cpp:1305
 msgid "Doppler"
 msgstr "Doppler"
 
-#: src\ControlsDialog.cpp:1167
+#: src\ControlsDialog.cpp:1311
 msgid "Doppler Speed Threshold"
 msgstr "Tröskel dopplerhastighet"
 
-#: src\ControlsDialog.cpp:1174
-msgid "DopplerAutoTrack"
-msgstr "DopplerAutoSpår"
-
-#: src\ControlsDialog.cpp:1182 src\OptionsDialog.cpp:134
+#: src\ControlsDialog.cpp:1326 src\OptionsDialog.cpp:254
 msgid "Target trails"
 msgstr "Målspår"
 
-#: src\ControlsDialog.cpp:1189
+#: src\ControlsDialog.cpp:1333
 msgid "Trails motion"
 msgstr "Spårvisning"
 
-#: src\ControlsDialog.cpp:1195
+#: src\ControlsDialog.cpp:1339
 msgid "Clear trails"
 msgstr "Rensa spår"
 
-#: src\ControlsDialog.cpp:1201
+#: src\ControlsDialog.cpp:1345
 msgid "Orientation"
 msgstr "Orientering"
 
-#: src\ControlsDialog.cpp:1207
+#: src\ControlsDialog.cpp:1351
 msgid "PPI Forward Aft View"
 msgstr "PPI vy framåt-bakåt"
 
-#: src\ControlsDialog.cpp:1213
+#: src\ControlsDialog.cpp:1357
 msgid "Refresh rate"
 msgstr "Uppdateringsfrekvens"
 
-#: src\ControlsDialog.cpp:1234
+#: src\ControlsDialog.cpp:1378
 msgid "Timed Standby"
 msgstr "Paustid"
 
-#: src\ControlsDialog.cpp:1288
+#: src\ControlsDialog.cpp:1432
 msgid "Adjust"
 msgstr "Justera"
 
-#: src\ControlsDialog.cpp:1292
+#: src\ControlsDialog.cpp:1436
 msgid "Advanced"
 msgstr "Avancerat"
 
-#: src\ControlsDialog.cpp:1296
+#: src\ControlsDialog.cpp:1440
 msgid "View"
 msgstr "Visa detaljer"
 
-#: src\ControlsDialog.cpp:1300
+#: src\ControlsDialog.cpp:1444
 msgid "Cursor"
 msgstr "Markör"
 
-#: src\ControlsDialog.cpp:1308
+#: src\ControlsDialog.cpp:1452
 msgid "Window"
 msgstr "Skärmkontroll"
 
-#: src\ControlsDialog.cpp:1313
+#: src\ControlsDialog.cpp:1457
 msgid "Timed transmit"
 msgstr "Tidsstyrd paus"
 
-#: src\ControlsDialog.cpp:1318 src\RadarInfo.cpp:1083
-#: include\SoftwareControlSet.h:130
+#: src\ControlsDialog.cpp:1462 src\RadarInfo.cpp:1095
+#: include\SoftwareControlSet.h:108
 msgid "Unknown"
 msgstr "Okänd"
 
-#: src\ControlsDialog.cpp:1812
+#: src\ControlsDialog.cpp:1678
+msgid ""
+"No valid heading is available.\n"
+"\n"
+"When switching to relative bearings without heading, the numeric bearings "
+"will be retained without conversion. The directions of the lines may "
+"therefore change.\n"
+"\n"
+"All PI lines will be hidden and must be shown again.\n"
+"\n"
+"Without heading, relative PI lines require unstabilized Head Up.\n"
+"\n"
+"Do you want to continue?"
+msgstr ""
+"Giltig stävriktning saknas.\n"
+"\n"
+"Vid byte till relativ bäring utan stävriktning behålls linjernas numeriska "
+"bäringsvärden utan konvertering. Linjernas riktning kan därför förändras.\n"
+"\n"
+"Samtliga PI-linjer kommer att döljas och måste visas på nytt.\n"
+"\n"
+"Utan stävriktning kräver relativa PI-linjer ostabiliserat Head Up.\n"
+"\n"
+"Vill du fortsätta?"
+
+#: src\ControlsDialog.cpp:1686
+msgid "Parallel Index - bearing reference change"
+msgstr "Parallellindex – byte av bäringsreferens"
+
+#: src\ControlsDialog.cpp:1756
+msgid "Individual"
+msgstr "Individuella"
+
+#: src\ControlsDialog.cpp:1768 include\SoftwareControlSet.h:136
+msgid "Relative"
+msgstr "Relativ"
+
+#: src\ControlsDialog.cpp:1785
+msgid "Reference"
+msgstr "Referens"
+
+#: src\ControlsDialog.cpp:1790
+msgid "Switch to Relative"
+msgstr "Byt till relativ"
+
+#: src\ControlsDialog.cpp:1792
+msgid "Heading required"
+msgstr "Stävriktning krävs"
+
+#: src\ControlsDialog.cpp:1816
+msgid "Active"
+msgstr "Aktiv"
+
+#: src\ControlsDialog.cpp:1823 include\SoftwareControlSet.h:141
+#: include\SoftwareControlSet.h:144
+msgid "On"
+msgstr "På"
+
+#: src\ControlsDialog.cpp:2418
 msgid "Radar Overlay"
 msgstr "Visa över sjökortet"
 
-#: src\ControlsDialog.cpp:1817
+#: src\ControlsDialog.cpp:2423
 msgid "Overlay 1"
 msgstr "Överlagd skärm 1"
 
-#: src\ControlsDialog.cpp:2187
+#: src\ControlsDialog.cpp:2805
 msgid "Start/Stop radar"
 msgstr "Radar start/stopp"
 
-#: src\ControlsDialog.cpp:2202
+#: src\ControlsDialog.cpp:2820
 msgid "Hide/Show PPI"
 msgstr "Dölj/Visa PPI"
 
-#: src\ControlsDialog.cpp:2203
+#: src\ControlsDialog.cpp:2821
 msgid "Shown"
 msgstr "Visas"
 
-#: src\ControlsDialog.cpp:2203
+#: src\ControlsDialog.cpp:2821
 msgid "Hidden"
 msgstr "Dold"
 
-#: src\ControlsDialog.cpp:2206
+#: src\ControlsDialog.cpp:2824
 msgid "Float/Dock PPI"
 msgstr "Flytande/Dockad PPI"
 
-#: src\ControlsDialog.cpp:2207
+#: src\ControlsDialog.cpp:2825
 msgid "Docked"
 msgstr "Dockad"
 
-#: src\ControlsDialog.cpp:2207
+#: src\ControlsDialog.cpp:2825
 msgid "Floating"
 msgstr "Flytande"
 
-#: src\ControlsDialog.cpp:2212
+#: src\ControlsDialog.cpp:2830
 msgid "Clear EBL/VRM"
 msgstr "Rensa EBL/VRM"
 
-#: src\GuardZoneBogey.cpp:95
+#: src\GuardZoneBogey.cpp:96
 msgid "Confirm"
 msgstr "Bekräfta"
 
-#: src\GuardZoneBogey.cpp:98
+#: src\GuardZoneBogey.cpp:99
 msgid "Close"
 msgstr "Stäng"
 
-#: src\MessageBox.cpp:146
+#: src\MessageBox.cpp:147
 msgid "Required OpenCPN option"
 msgstr "Detta behövs från OpenCPN"
 
-#: src\MessageBox.cpp:152
+#: src\MessageBox.cpp:153
 msgid "Use Accelerated Graphics (OpenGL)"
 msgstr "Använd hårdvarugrafik (OpenGL)"
 
-#: src\MessageBox.cpp:158
+#: src\MessageBox.cpp:159
 msgid "For radar overlay also required"
 msgstr "För överlagrad radarbild krävs även"
 
-#: src\MessageBox.cpp:166
+#: src\MessageBox.cpp:167
 msgid "Boat position"
 msgstr "Båtens position"
 
-#: src\MessageBox.cpp:172
+#: src\MessageBox.cpp:173
 msgid "and"
 msgstr " och"
 
-#: src\MessageBox.cpp:177
+#: src\MessageBox.cpp:178
 msgid "True Heading"
 msgstr "Sann kurs"
 
-#: src\MessageBox.cpp:182
+#: src\MessageBox.cpp:183
 msgid "or"
 msgstr "eller"
 
-#: src\MessageBox.cpp:186 src\MessageBox.cpp:438
+#: src\MessageBox.cpp:187 src\MessageBox.cpp:440
 msgid "Magnetic heading"
 msgstr "Magnetisk kurs"
 
-#: src\MessageBox.cpp:193 src\MessageBox.cpp:445
+#: src\MessageBox.cpp:194 src\MessageBox.cpp:447
 msgid "Variation"
 msgstr "Missvisning"
 
-#: src\MessageBox.cpp:198 src\MessageBox.cpp:203
+#: src\MessageBox.cpp:199 src\MessageBox.cpp:204
 msgid "Statistics"
 msgstr "Statistik"
 
-#: src\MessageBox.cpp:208 src\OptionsDialog.cpp:292
+#: src\MessageBox.cpp:209 src\OptionsDialog.cpp:415
 msgid "Select radar types"
 msgstr "Välj radartyp(er)"
 
-#: src\MessageBox.cpp:213
+#: src\MessageBox.cpp:214
 msgid "&Hide Radar"
 msgstr "&Dölj Radarinfo"
 
-#: src\MessageBox.cpp:219
+#: src\MessageBox.cpp:220
 msgid "&Close"
 msgstr "&Stäng"
 
-#: src\MessageBox.cpp:431
+#: src\MessageBox.cpp:433
 msgid "True heading"
 msgstr "Sann kurs"
 
-#: src\OptionsDialog.cpp:40
+#: src\OptionsDialog.cpp:41
 msgid "Radar Display Preferences"
 msgstr "Inställningar för radarvisning"
 
-#: src\OptionsDialog.cpp:61
+#: src\OptionsDialog.cpp:63
 msgid "Mixed NM / short range m"
 msgstr "Långt: NM / kort: meter"
 
-#: src\OptionsDialog.cpp:62
+#: src\OptionsDialog.cpp:64
 msgid "Kilometers"
 msgstr "Kilometer"
 
-#: src\OptionsDialog.cpp:63
+#: src\OptionsDialog.cpp:65
 msgid "Nautical Miles"
 msgstr "Nautisk Mil"
 
-#: src\OptionsDialog.cpp:66
+#: src\OptionsDialog.cpp:68
 msgid "Range Units"
 msgstr "Räckvidd -Enhet"
 
-#: src\OptionsDialog.cpp:74
+#: src\OptionsDialog.cpp:76
 msgid "Shading"
 msgstr "Skuggning"
 
-#: src\OptionsDialog.cpp:75
+#: src\OptionsDialog.cpp:77
 msgid "Outline"
 msgstr "Kontur"
 
-#: src\OptionsDialog.cpp:76
+#: src\OptionsDialog.cpp:78
 msgid "Shading + Outline"
 msgstr "Skuggad med kontur"
 
-#: src\OptionsDialog.cpp:78
+#: src\OptionsDialog.cpp:80
 msgid "Guard Zone Styling"
 msgstr "Utseende larmzon"
 
-#: src\OptionsDialog.cpp:87
-msgid "Guard Zone Sound"
-msgstr "Ljud vid zonlarm"
+#: src\OptionsDialog.cpp:89
+msgid "Guard Zone"
+msgstr "Larmzon"
 
-#: src\OptionsDialog.cpp:90
+#: src\OptionsDialog.cpp:92
 msgid "Select Alert Sound"
 msgstr "Välj larmljud"
 
-#: src\OptionsDialog.cpp:94
+#: src\OptionsDialog.cpp:96
 msgid "Test Alert Sound"
 msgstr "Testa larmljudet"
 
-#: src\OptionsDialog.cpp:99
+#: src\OptionsDialog.cpp:101
 msgid "Repeat alarm after (sec)"
 msgstr "Upprepa larmet efter (sek)"
 
-#: src\OptionsDialog.cpp:110
+#: src\OptionsDialog.cpp:111
+msgid "Guard Zone Transparency"
+msgstr "Larmzonstransparens"
+
+#: src\OptionsDialog.cpp:122
+msgid "Fixed radar / for testing"
+msgstr ""
+
+#: src\OptionsDialog.cpp:125
+msgid "Fixed radar heading"
+msgstr ""
+
+#: src\OptionsDialog.cpp:137
+msgid "Fixed radar position"
+msgstr ""
+
+#: src\OptionsDialog.cpp:143
+msgid "Copy OpenCPN position"
+msgstr ""
+
+#: src\OptionsDialog.cpp:149
+msgid "Fixed lat / lon"
+msgstr ""
+
+#: src\OptionsDialog.cpp:175
+msgid "Logging"
+msgstr ""
+
+#: src\OptionsDialog.cpp:193
+msgid "Verbose"
+msgstr ""
+
+#: src\OptionsDialog.cpp:198
+msgid "Dialog"
+msgstr ""
+
+#: src\OptionsDialog.cpp:203 src\garminhd\GarminHDReceive.cpp:481
+#: src\garminxhd\GarminxHDReceive.cpp:517 src\navico\NavicoReceive.cpp:1195
+#: src\raymarine\RaymarineReceive.cpp:410
+#: src\raymarine\RaymarineReceive.cpp:813
+msgid "Transmit"
+msgstr "Aktiv"
+
+#: src\OptionsDialog.cpp:208
+msgid "Receive"
+msgstr ""
+
+#: src\OptionsDialog.cpp:213
+msgid "Guard"
+msgstr ""
+
+#: src\OptionsDialog.cpp:218
+msgid "ARPA"
+msgstr ""
+
+#: src\OptionsDialog.cpp:223
+msgid "Reports"
+msgstr ""
+
+#: src\OptionsDialog.cpp:230
 msgid "GPU drawing method"
 msgstr "Metod för bildritning"
 
-#: src\OptionsDialog.cpp:116
+#: src\OptionsDialog.cpp:236
 msgid "Drawing Method"
 msgstr "Bildritningsmetod"
 
-#: src\OptionsDialog.cpp:122
+#: src\OptionsDialog.cpp:242
 msgid "Control Menu Auto Hide"
 msgstr "Dölj radarmenyn efter"
 
-#: src\OptionsDialog.cpp:125
+#: src\OptionsDialog.cpp:245
 msgid "Never"
 msgstr "Aldrig"
 
-#: src\OptionsDialog.cpp:125
+#: src\OptionsDialog.cpp:245
 msgid "10 sec"
 msgstr "10 sek"
 
-#: src\OptionsDialog.cpp:125 include\SoftwareControlSet.h:158
+#: src\OptionsDialog.cpp:245 include\SoftwareControlSet.h:132
 msgid "30 sec"
 msgstr "30 sek"
 
-#: src\OptionsDialog.cpp:128
+#: src\OptionsDialog.cpp:248
 msgid "Auto hide after"
 msgstr "Dölj automatiskt efter"
 
-#: src\OptionsDialog.cpp:137
+#: src\OptionsDialog.cpp:257
 msgid "Trail start color"
 msgstr "Spårens startkulör"
 
-#: src\OptionsDialog.cpp:144
+#: src\OptionsDialog.cpp:264
 msgid "Trail end color"
 msgstr "Spårens slutkulör"
 
-#: src\OptionsDialog.cpp:150
+#: src\OptionsDialog.cpp:270
 msgid "Doppler Approaching color"
 msgstr "Kulör när doppler närmar sig"
 
-#: src\OptionsDialog.cpp:158
+#: src\OptionsDialog.cpp:278
 msgid "Doppler Receding color"
 msgstr "Kulör doppler avlägsnar sig"
 
-#: src\OptionsDialog.cpp:168
+#: src\OptionsDialog.cpp:288
 msgid "Target colors"
 msgstr "Radarmålens kulör"
 
-#: src\OptionsDialog.cpp:171
+#: src\OptionsDialog.cpp:291
 msgid "Weak return color"
 msgstr "Svaga mål"
 
-#: src\OptionsDialog.cpp:177
+#: src\OptionsDialog.cpp:297
 msgid "Intermediate return color"
 msgstr "Mediumstarka mål"
 
-#: src\OptionsDialog.cpp:184
+#: src\OptionsDialog.cpp:304
 msgid "Strong return color"
 msgstr "Starka mål"
 
-#: src\OptionsDialog.cpp:190
+#: src\OptionsDialog.cpp:310
 msgid "ARPA edge color"
 msgstr "ARPA markeringsfärg"
 
-#: src\OptionsDialog.cpp:198
+#: src\OptionsDialog.cpp:318
 msgid "Radar window colors"
 msgstr "Radarfönstrets färger"
 
-#: src\OptionsDialog.cpp:201
+#: src\OptionsDialog.cpp:321
 msgid "Background color"
 msgstr "Bakgrundsfärg"
 
-#: src\OptionsDialog.cpp:209
+#: src\OptionsDialog.cpp:329
 msgid "AIS text color"
 msgstr "AIS textfärg"
 
-#: src\OptionsDialog.cpp:229
+#: src\OptionsDialog.cpp:352
 msgid "Options"
 msgstr "Inställningar"
 
-#: src\OptionsDialog.cpp:233
+#: src\OptionsDialog.cpp:356
 msgid "Ignore radar heading"
 msgstr "Kompasskurs från OCPN"
 
-#: src\OptionsDialog.cpp:239
+#: src\OptionsDialog.cpp:362
 msgid "Pass radar heading to OpenCPN"
 msgstr "Skicka radarns kursdata till OpenCPN"
 
-#: src\OptionsDialog.cpp:245
+#: src\OptionsDialog.cpp:368
 msgid "Enable COG as heading"
 msgstr "Tillåt COG som alternativ för kompasskurs"
 
-#: src\OptionsDialog.cpp:251
+#: src\OptionsDialog.cpp:374
 msgid "Reverse mouse wheel zoom direction"
 msgstr "Omvänd zoomriktning för mushjulet"
 
-#: src\OptionsDialog.cpp:259
+#: src\OptionsDialog.cpp:382
 msgid "Display options"
 msgstr "Visningsalternativ"
 
-#: src\OptionsDialog.cpp:263
+#: src\OptionsDialog.cpp:386
 msgid "Show ring at extreme range"
 msgstr "Visa ring vid max räckvidd"
 
-#: src\OptionsDialog.cpp:269
+#: src\OptionsDialog.cpp:392
 msgid "Show Guard Zone on overlay"
 msgstr "Visa larmzoner på överlagrat sjökort"
 
-#: src\OptionsDialog.cpp:275
+#: src\OptionsDialog.cpp:398
 msgid "Show Target trails on overlay"
 msgstr "Visa målspår på överlagrat sjökort"
 
-#: src\OptionsDialog.cpp:281
+#: src\OptionsDialog.cpp:404
 msgid "Show data on overlay when radar is standby"
 msgstr "Visa zon-områden även när radar är standby"
 
-#: src\OptionsDialog.cpp:288
+#: src\OptionsDialog.cpp:411
 msgid "Radar types"
 msgstr "Radartyper"
 
-#: src\OptionsDialog.cpp:362
+#: src\OptionsDialog.cpp:483
 msgid "Select Sound File"
 msgstr "Välj ljudfil"
 
-#: src\OptionsDialog.cpp:363
+#: src\OptionsDialog.cpp:484
 msgid "WAV files (*.wav)|*.wav|All files (*.*)|*.*"
 msgstr "WAV filer (*.wav)|*.wav|Alla filer (*.*)|*.*"
 
-#: src\RadarCanvas.cpp:119 src\RadarInfo.cpp:251 src\radar_pi.cpp:364
+#: src\RadarCanvas.cpp:140 src\RadarInfo.cpp:260 src\radar_pi.cpp:385
 msgid "Menu"
 msgstr "Meny"
 
-#: src\RadarCanvas.cpp:121
+#: src\RadarCanvas.cpp:142
 msgid "Menu "
 msgstr "Meny "
 
-#: src\RadarCanvas.cpp:180
+#: src\RadarCanvas.cpp:201
 msgid "Rain"
 msgstr "Regn"
 
-#: src\RadarCanvas.cpp:182
+#: src\RadarCanvas.cpp:203
 msgid "Sea"
 msgstr "Sjö"
 
-#: src\RadarCanvas.cpp:659
+#: src\RadarCanvas.cpp:1118
 msgid "AIS Target Name"
 msgstr "AIS Målnamn"
 
-#: src\RadarDraw.cpp:55
+#: src\RadarDraw.cpp:56
 msgid "Vertex Array"
 msgstr "Vertex Array"
 
-#: src\RadarDraw.cpp:55
+#: src\RadarDraw.cpp:56
 msgid "Shader"
 msgstr "Shader"
 
-#: src\RadarInfo.cpp:247
+#: src\RadarInfo.cpp:256
 msgid "Control "
 msgstr "Inställningar "
 
-#: src\RadarInfo.cpp:1071 src\RadarInfo.cpp:1074
+#: src\RadarInfo.cpp:1083 src\RadarInfo.cpp:1086
 msgid "Head Up"
 msgstr "Kurs upp"
 
-#: src\RadarInfo.cpp:1071
+#: src\RadarInfo.cpp:1083
 msgid "Relative Bearings"
 msgstr "Relativ bäring"
 
-#: src\RadarInfo.cpp:1074
+#: src\RadarInfo.cpp:1086
 msgid "Stabilized"
 msgstr "Stabiliserad"
 
-#: src\RadarInfo.cpp:1077
+#: src\RadarInfo.cpp:1089
 msgid "COG Up"
 msgstr "COG upp"
 
-#: src\RadarInfo.cpp:1080
+#: src\RadarInfo.cpp:1092
 msgid "North Up"
 msgstr "Norr upp"
 
-#: src\RadarInfo.cpp:1168
+#: src\RadarInfo.cpp:1178
 msgid "Zone"
 msgstr "Zon"
 
-#: src\RadarInfo.cpp:1170
+#: src\RadarInfo.cpp:1180
 msgid "(Confirmed)"
 msgstr "(Bekräftad)"
 
-#: src\RadarInfo.cpp:1238
+#: src\RadarInfo.cpp:1281
 msgid "No radar"
 msgstr "Ingen radar"
 
-#: src\RadarInfo.cpp:1466
+#: src\RadarInfo.cpp:2012
 msgid "Uninitialized"
 msgstr "Ej initierad"
 
-#: src\RadarInfo.cpp:1542 src\garminhd\GarminHDReceive.cpp:469
-#: src\garminxhd\GarminxHDReceive.cpp:506 src\navico\NavicoReceive.cpp:1153
-#: src\raymarine\RaymarineReceive.cpp:400 src\raymarine\RaymarineReceive.cpp:803
+#: src\RadarInfo.cpp:2088 src\garminhd\GarminHDReceive.cpp:470
+#: src\garminxhd\GarminxHDReceive.cpp:506 src\navico\NavicoReceive.cpp:1190
+#: src\raymarine\RaymarineReceive.cpp:400
+#: src\raymarine\RaymarineReceive.cpp:803
 msgid "Standby"
 msgstr "Standby"
 
-#: src\RadarInfo.cpp:1545 src\raymarine\RaymarineReceive.cpp:405
+#: src\RadarInfo.cpp:2091 src\raymarine\RaymarineReceive.cpp:405
 #: src\raymarine\RaymarineReceive.cpp:808
 msgid "Warming up"
 msgstr "Värmer upp"
 
-#: src\RadarInfo.cpp:1548
+#: src\RadarInfo.cpp:2094
 msgid "Timed idle"
 msgstr "Tidsstyrd paus"
 
-#: src\RadarInfo.cpp:1551 src\garminhd\GarminHDReceive.cpp:475
+#: src\RadarInfo.cpp:2097 src\garminhd\GarminHDReceive.cpp:476
 #: src\garminxhd\GarminxHDReceive.cpp:512
 msgid "Spinning up"
 msgstr "Varvar upp"
 
-#: src\RadarInfo.cpp:1554
+#: src\RadarInfo.cpp:2100
 msgid "Transmitting"
 msgstr "Sänder"
 
-#: src\RadarInfo.cpp:1557
+#: src\RadarInfo.cpp:2103
 msgid "for targets"
 msgstr "för ARPA-mål"
 
-#: src\RadarInfo.cpp:1562 src\garminxhd\GarminxHDReceive.cpp:523
+#: src\RadarInfo.cpp:2108 src\garminxhd\GarminxHDReceive.cpp:523
 msgid "Stopping"
 msgstr "Stoppar"
 
-#: src\RadarInfo.cpp:1565 src\garminxhd\GarminxHDReceive.cpp:533
+#: src\RadarInfo.cpp:2111 src\garminxhd\GarminxHDReceive.cpp:533
 msgid "Starting"
 msgstr "Startar"
 
-#: src\RadarInfo.cpp:1568 src\garminxhd\GarminxHDReceive.cpp:528
+#: src\RadarInfo.cpp:2114 src\garminxhd\GarminxHDReceive.cpp:528
 msgid "Spinning down"
 msgstr "Varvar ned"
 
-#: src\RadarInfo.cpp:1572
+#: src\RadarInfo.cpp:2118
 #, c-format
 msgid "for %ds"
 msgstr "i %ds"
 
-#: src\RadarPanel.cpp:40 src\radar_pi.cpp:1173 src\radar_pi.cpp:1196
+#: src\RadarPanel.cpp:40 src\radar_pi.cpp:1818 src\radar_pi.cpp:1844
 msgid "RADAR"
 msgstr "RADAR"
 
@@ -801,67 +962,75 @@ msgstr "OpenGL måste vara på"
 msgid "Unable to create OpenGL canvas"
 msgstr "OpenGL verkar inte fungera"
 
-#: src\radar_pi.cpp:328
+#: src\radar_pi.cpp:344
 msgid "Radar plugin with support for multiple radars"
 msgstr "Radar plugin med stöd för olika radar"
 
-#: src\radar_pi.cpp:356
+#: src\radar_pi.cpp:377
 msgid "Show radar"
 msgstr "Visa radarinfo"
 
-#: src\radar_pi.cpp:357
+#: src\radar_pi.cpp:378
 msgid "Hide radar"
 msgstr "Dölj Radarinfo"
 
-#: src\radar_pi.cpp:359
+#: src\radar_pi.cpp:380
 msgid "Acquire radar target"
 msgstr "Skapa MARPA-mål"
 
-#: src\radar_pi.cpp:360
+#: src\radar_pi.cpp:381
 msgid "Delete radar target"
 msgstr "Släck ARPA-mål"
 
-#: src\radar_pi.cpp:361
+#: src\radar_pi.cpp:382
 msgid "Delete all radar targets"
 msgstr "Släck alla ARPA-mål"
 
-#: src\radar_pi.cpp:512
+#: src\radar_pi.cpp:1075
 msgid "Radar PlugIn"
 msgstr "Radar PlugIn"
 
-#: src\radar_pi.cpp:515
+#: src\radar_pi.cpp:1078
 msgid "Radar PlugIn with support for Garmin, Raymarine and Navico radars"
 msgstr "Radar Plugin med stöd för Garmin, Raymarine och Navico radars"
 
-#: src\radar_pi.cpp:888
+#: src\radar_pi.cpp:1463
 msgid " Zone"
 msgstr " Zon"
 
-#: src\radar_pi.cpp:932
+#: src\radar_pi.cpp:1507
 msgid "Next alarm in"
 msgstr "Nästa larm om"
 
-#: src\radar_pi.cpp:1166
+#: src\radar_pi.cpp:1808
 msgid "COG"
 msgstr "COG"
 
-#: src\radar_pi.cpp:1170
+#: src\radar_pi.cpp:1811
+msgid "Fixed"
+msgstr ""
+
+#: src\radar_pi.cpp:1815
 msgid "HDT"
 msgstr "HDT"
 
-#: src\radar_pi.cpp:1190
+#: src\radar_pi.cpp:1838
 msgid "HDM"
 msgstr "HDM"
 
-#: src\radar_pi.cpp:1767
+#: src\radar_pi.cpp:2365
+msgid "empty"
+msgstr ""
+
+#: src\radar_pi.cpp:2654
 msgid "GPS"
 msgstr "GPS"
 
-#: src\radar_pi.cpp:1925
+#: src\radar_pi.cpp:2825
 msgid "WMM"
 msgstr "WMM"
 
-#: src\radar_pi.cpp:2074
+#: src\radar_pi.cpp:2975
 msgid "NMEA"
 msgstr "NMEA"
 
@@ -894,49 +1063,43 @@ msgstr "Kan inte att lägga till multicast-mottagning för "
 msgid " on "
 msgstr " på "
 
-#: src\emulator\EmulatorReceive.cpp:210
+#: src\emulator\EmulatorReceive.cpp:211
 msgid "OK"
 msgstr "OK"
 
-#: src\garminhd\GarminHDReceive.cpp:212 src\garminxhd\GarminxHDReceive.cpp:185
+#: src\garminhd\GarminHDReceive.cpp:213 src\garminxhd\GarminxHDReceive.cpp:185
 msgid "No interface found"
 msgstr "Inget gränssnitt hittades"
 
-#: src\garminhd\GarminHDReceive.cpp:213 src\garminxhd\GarminxHDReceive.cpp:186
+#: src\garminhd\GarminHDReceive.cpp:214 src\garminxhd\GarminxHDReceive.cpp:186
 msgid "Interface must match"
 msgstr "Gränssnittet måste innehålla"
 
-#: src\garminhd\GarminHDReceive.cpp:239 src\garminxhd\GarminxHDReceive.cpp:212
-#: src\navico\NavicoReceive.cpp:505 src\raymarine\RaymarineReceive.cpp:157
+#: src\garminhd\GarminHDReceive.cpp:240 src\garminxhd\GarminxHDReceive.cpp:212
+#: src\navico\NavicoReceive.cpp:518 src\raymarine\RaymarineReceive.cpp:157
 msgid "Scanning interface"
 msgstr "Skannar"
 
-#: src\garminhd\GarminHDReceive.cpp:464 src\garminxhd\GarminxHDReceive.cpp:501
+#: src\garminhd\GarminHDReceive.cpp:465 src\garminxhd\GarminxHDReceive.cpp:501
 msgid "Warmup"
 msgstr "Uppvärmning"
 
-#: src\garminhd\GarminHDReceive.cpp:480 src\garminxhd\GarminxHDReceive.cpp:517
-#: src\navico\NavicoReceive.cpp:1158 src\raymarine\RaymarineReceive.cpp:410
-#: src\raymarine\RaymarineReceive.cpp:813
-msgid "Transmit"
-msgstr "Aktiv"
-
-#: src\garminhd\GarminHDReceive.cpp:483 src\garminxhd\GarminxHDReceive.cpp:537
-#: src\navico\NavicoReceive.cpp:1167 src\raymarine\RaymarineReceive.cpp:415
+#: src\garminhd\GarminHDReceive.cpp:484 src\garminxhd\GarminxHDReceive.cpp:537
+#: src\navico\NavicoReceive.cpp:1204 src\raymarine\RaymarineReceive.cpp:415
 #: src\raymarine\RaymarineReceive.cpp:818
 msgid "Unknown status"
 msgstr "Okänd status"
 
-#: src\navico\NavicoReceive.cpp:493 src\navico\NavicoReceive.cpp:1174
+#: src\navico\NavicoReceive.cpp:506 src\navico\NavicoReceive.cpp:1211
 #: src\raymarine\RaymarineReceive.cpp:147
 msgid "Serial #"
 msgstr "Seriell #"
 
-#: src\navico\NavicoReceive.cpp:1163
+#: src\navico\NavicoReceive.cpp:1200
 msgid "Waking up"
 msgstr "Startar"
 
-#: src\navico\NavicoReceive.cpp:1479
+#: src\navico\NavicoReceive.cpp:1475
 msgid "hours transmitted"
 msgstr "Utnyttjade timmar"
 
@@ -960,188 +1123,194 @@ msgstr " Serial #"
 msgid "IF-Serial #"
 msgstr "Seriell Nr"
 
-#: include\ControlsDialog.h:254
+#: include\ControlsDialog.h:293
 msgid "Radar"
 msgstr "Radar"
 
-#: include\SoftwareControlSet.h:98
+#: include\SoftwareControlSet.h:81
 msgid "min"
 msgstr "min"
 
-#: include\SoftwareControlSet.h:129
+#: include\SoftwareControlSet.h:107
 msgid "Head up"
 msgstr "Kurs upp"
 
-#: include\SoftwareControlSet.h:129
+#: include\SoftwareControlSet.h:107
 msgid "Head up (Stabilized)"
 msgstr "Kurs upp (stabiliserad)"
 
-#: include\SoftwareControlSet.h:129
+#: include\SoftwareControlSet.h:107
 msgid "North up"
 msgstr "Norr upp"
 
-#: include\SoftwareControlSet.h:130
+#: include\SoftwareControlSet.h:107
 msgid "Course up"
 msgstr "Kurs upp"
 
-#: include\SoftwareControlSet.h:147
+#: include\SoftwareControlSet.h:123
 msgid "Dragged View"
 msgstr "Förskjuten vy"
 
-#: include\SoftwareControlSet.h:147
+#: include\SoftwareControlSet.h:123
 msgid "Center View"
 msgstr "Centrerad vy"
 
-#: include\SoftwareControlSet.h:147
+#: include\SoftwareControlSet.h:123
 msgid "Forward View"
 msgstr "Se mer framåt"
 
-#: include\SoftwareControlSet.h:147
+#: include\SoftwareControlSet.h:123
 msgid "Aft View"
 msgstr "Se mer bakåt"
 
-#: include\SoftwareControlSet.h:158
+#: include\SoftwareControlSet.h:132
 msgid "15 sec"
 msgstr "15 sek"
 
-#: include\SoftwareControlSet.h:158
+#: include\SoftwareControlSet.h:132
 msgid "1 min"
 msgstr "1 min"
 
-#: include\SoftwareControlSet.h:158
+#: include\SoftwareControlSet.h:132
 msgid "3 min"
 msgstr "3 min"
 
-#: include\SoftwareControlSet.h:158
+#: include\SoftwareControlSet.h:132
 msgid "5 min"
 msgstr "5 min"
 
-#: include\SoftwareControlSet.h:159
+#: include\SoftwareControlSet.h:133
 msgid "10 min"
 msgstr "10 min"
 
-#: include\SoftwareControlSet.h:159
+#: include\SoftwareControlSet.h:133
 msgid "Continuous"
 msgstr "Kontinuerlig"
 
-#: include\SoftwareControlSet.h:165
-msgid "Relative"
-msgstr "Relativ"
-
-#: include\SoftwareControlSet.h:165
-msgid "True"
-msgstr "Verklig"
-
-#: include\SoftwareControlSet.h:173 include\SoftwareControlSet.h:179
-msgid "On"
-msgstr "På"
-
-#: include\SoftwareControlSet.h:206
+#: include\SoftwareControlSet.h:170
 msgid "* 0.1 %"
 msgstr "* 0.1 %"
 
-#: include\garminhd\GarminHDControlSet.h:37
-#: include\garminxhd\GarminxHDControlSet.h:37
-#: include\navico\NavicoControlSet.h:56 include\navico\NavicoControlSet.h:68
-#: include\raymarine\RME120ControlSet.h:58
-#: include\raymarine\RME120ControlSet.h:64
-#: include\raymarine\RMQuantumControlSet.h:58
-#: include\raymarine\RMQuantumControlSet.h:64
+#: include\garminhd\GarminHDControlSet.h:36
+#: include\garminxhd\GarminxHDControlSet.h:36
+#: include\navico\NavicoControlSet.h:55 include\navico\NavicoControlSet.h:61
+#: include\raymarine\RME120ControlSet.h:56
+#: include\raymarine\RME120ControlSet.h:59
+#: include\raymarine\RMQuantumControlSet.h:57
+#: include\raymarine\RMQuantumControlSet.h:60
 msgid "Low"
 msgstr "Låg"
 
-#: include\garminhd\GarminHDControlSet.h:37
-#: include\garminxhd\GarminxHDControlSet.h:37
-#: include\navico\NavicoControlSet.h:56 include\navico\NavicoControlSet.h:62
-#: include\navico\NavicoControlSet.h:68 include\raymarine\RME120ControlSet.h:58
-#: include\raymarine\RME120ControlSet.h:64
-#: include\raymarine\RMQuantumControlSet.h:58
-#: include\raymarine\RMQuantumControlSet.h:64
+#: include\garminhd\GarminHDControlSet.h:36
+#: include\garminxhd\GarminxHDControlSet.h:36
+#: include\navico\NavicoControlSet.h:55 include\navico\NavicoControlSet.h:58
+#: include\navico\NavicoControlSet.h:61 include\raymarine\RME120ControlSet.h:56
+#: include\raymarine\RME120ControlSet.h:59
+#: include\raymarine\RMQuantumControlSet.h:57
+#: include\raymarine\RMQuantumControlSet.h:60
 msgid "High"
 msgstr "Hög"
 
-#: include\garminhd\GarminHDControlSet.h:44
-#: include\garminxhd\GarminxHDControlSet.h:44
-#: include\navico\NavicoControlSet.h:80
+#: include\garminhd\GarminHDControlSet.h:40
+#: include\garminxhd\GarminxHDControlSet.h:40
+#: include\navico\NavicoControlSet.h:67
 msgid "Calm"
 msgstr "Lugnt"
 
-#: include\garminhd\GarminHDControlSet.h:44
-#: include\garminxhd\GarminxHDControlSet.h:44
-#: include\navico\NavicoControlSet.h:56 include\navico\NavicoControlSet.h:62
-#: include\raymarine\RME120ControlSet.h:58
-#: include\raymarine\RMQuantumControlSet.h:58
+#: include\garminhd\GarminHDControlSet.h:40
+#: include\garminxhd\GarminxHDControlSet.h:40
+#: include\navico\NavicoControlSet.h:55 include\navico\NavicoControlSet.h:58
+#: include\raymarine\RME120ControlSet.h:56
+#: include\raymarine\RMQuantumControlSet.h:57
 msgid "Medium"
 msgstr "Medium"
 
-#: include\garminhd\GarminHDControlSet.h:44
-#: include\garminxhd\GarminxHDControlSet.h:44
-#: include\navico\NavicoControlSet.h:80
+#: include\garminhd\GarminHDControlSet.h:40
+#: include\garminxhd\GarminxHDControlSet.h:40
+#: include\navico\NavicoControlSet.h:67
 msgid "Rough"
 msgstr "Grov"
 
-#: include\garminhd\GarminHDControlSet.h:51
-#: include\raymarine\RME120ControlSet.h:71
-#: include\raymarine\RMQuantumControlSet.h:71
+#: include\garminhd\GarminHDControlSet.h:44
+#: include\raymarine\RME120ControlSet.h:63
+#: include\raymarine\RMQuantumControlSet.h:64
 msgid "Slow"
 msgstr "Långsam"
 
-#: include\garminhd\GarminHDControlSet.h:51
-#: include\raymarine\RME120ControlSet.h:71
-#: include\raymarine\RMQuantumControlSet.h:71
+#: include\garminhd\GarminHDControlSet.h:44
+#: include\raymarine\RME120ControlSet.h:63
+#: include\raymarine\RMQuantumControlSet.h:64
 msgid "Fast"
 msgstr "Snabb"
 
-#: include\garminhd\GarminHDReceive.h:62 include\garminxhd\GarminxHDReceive.h:61
-#: include\navico\NavicoReceive.h:86 include\raymarine\RaymarineReceive.h:72
+#: include\garminhd\GarminHDReceive.h:63
+#: include\garminxhd\GarminxHDReceive.h:62 include\navico\NavicoReceive.h:88
+#: include\raymarine\RaymarineReceive.h:72
 msgid "Initializing"
 msgstr "Startar"
 
-#: include\navico\NavicoControlSet.h:74 include\raymarine\RME120ControlSet.h:77
+#: include\navico\NavicoControlSet.h:64 include\raymarine\RME120ControlSet.h:66
 msgid "Harbour"
 msgstr "inomskärs"
 
-#: include\navico\NavicoControlSet.h:74 include\navico\NavicoControlSet.h:92
-#: include\raymarine\RME120ControlSet.h:77
-#: include\raymarine\RMQuantumControlSet.h:77
-#: include\raymarine\RMQuantumControlSet.h:84
+#: include\navico\NavicoControlSet.h:64 include\navico\NavicoControlSet.h:74
+#: include\raymarine\RME120ControlSet.h:66
+#: include\raymarine\RMQuantumControlSet.h:67
+#: include\raymarine\RMQuantumControlSet.h:75
 msgid "Offshore"
 msgstr "utomskärs"
 
-#: include\navico\NavicoControlSet.h:80
+#: include\navico\NavicoControlSet.h:67
 msgid "Moderate"
 msgstr "Måttligt"
 
-#: include\navico\NavicoControlSet.h:86
+#: include\navico\NavicoControlSet.h:70
 msgid "Normal"
 msgstr "Normal"
 
-#: include\navico\NavicoControlSet.h:86
+#: include\navico\NavicoControlSet.h:70
 msgid "Approaching"
 msgstr "Närmar sig"
 
-#: include\navico\NavicoControlSet.h:92
+#: include\navico\NavicoControlSet.h:74
 msgid "Custom"
 msgstr "Anpassad"
 
-#: include\navico\NavicoControlSet.h:92
-#: include\raymarine\RMQuantumControlSet.h:77
-#: include\raymarine\RMQuantumControlSet.h:84
+#: include\navico\NavicoControlSet.h:74
+#: include\raymarine\RMQuantumControlSet.h:67
+#: include\raymarine\RMQuantumControlSet.h:73
 msgid "Harbor"
 msgstr "Hamn"
 
-#: include\navico\NavicoControlSet.h:92
-#: include\raymarine\RMQuantumControlSet.h:84
+#: include\navico\NavicoControlSet.h:74
+#: include\raymarine\RMQuantumControlSet.h:76
 msgid "Weather"
 msgstr "Väder"
 
-#: include\navico\NavicoControlSet.h:93
+#: include\navico\NavicoControlSet.h:75
 msgid "Bird"
 msgstr "Fågel"
 
-#: include\raymarine\RME120ControlSet.h:77
-#: include\raymarine\RMQuantumControlSet.h:77
-#: include\raymarine\RMQuantumControlSet.h:84
+#: include\navico\NavicoControlSet.h:78
+msgid "3 ft"
+msgstr ""
+
+#: include\navico\NavicoControlSet.h:78
+msgid "4 ft"
+msgstr ""
+
+#: include\navico\NavicoControlSet.h:78
+msgid "6 ft"
+msgstr ""
+
+#: include\raymarine\RME120ControlSet.h:66
+#: include\raymarine\RMQuantumControlSet.h:67
+#: include\raymarine\RMQuantumControlSet.h:74
 msgid "Coastal"
 msgstr "Kustnära"
 
+#~ msgid "DopplerAutoTrack"
+#~ msgstr "DopplerAutoSpår"
+
+#~ msgid "Guard Zone Sound"
+#~ msgstr "Ljud vid zonlarm"
