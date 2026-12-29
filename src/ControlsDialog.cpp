@@ -38,6 +38,7 @@
 #include <wx/window.h>
 #include <wx/textctrl.h>
 #include <wx/combobox.h>
+#include <wx/msgdlg.h>
 
 PLUGIN_BEGIN_NAMESPACE
 
@@ -98,6 +99,27 @@ EVT_BUTTON(ID_WINDOW, ControlsDialog::OnWindowButtonClick)
 EVT_BUTTON(ID_VIEW, ControlsDialog::OnViewButtonClick)
 
 EVT_BUTTON(ID_BEARING, ControlsDialog::OnBearingButtonClick)
+EVT_BUTTON(ID_PARALLEL_INDEX, ControlsDialog::OnParallelIndexButtonClick)
+EVT_BUTTON(ID_PI_REFERENCE, ControlsDialog::OnParallelIndexReferenceClick)
+EVT_BUTTON(ID_PI_COLOUR_MODE, ControlsDialog::OnParallelIndexColourModeClick)
+EVT_BUTTON(ID_PI_SHOW_ALL, ControlsDialog::OnParallelIndexVisibilityClick)
+EVT_BUTTON(ID_PI_HIDE_ALL, ControlsDialog::OnParallelIndexVisibilityClick)
+EVT_BUTTON(ID_PI_SELECT_1, ControlsDialog::OnParallelIndexSelectClick)
+EVT_BUTTON(ID_PI_SELECT_2, ControlsDialog::OnParallelIndexSelectClick)
+EVT_BUTTON(ID_PI_SELECT_3, ControlsDialog::OnParallelIndexSelectClick)
+EVT_BUTTON(ID_PI_SELECT_4, ControlsDialog::OnParallelIndexSelectClick)
+EVT_BUTTON(ID_PI_VISIBLE_1, ControlsDialog::OnParallelIndexVisibilityClick)
+EVT_BUTTON(ID_PI_VISIBLE_2, ControlsDialog::OnParallelIndexVisibilityClick)
+EVT_BUTTON(ID_PI_VISIBLE_3, ControlsDialog::OnParallelIndexVisibilityClick)
+EVT_BUTTON(ID_PI_VISIBLE_4, ControlsDialog::OnParallelIndexVisibilityClick)
+EVT_BUTTON(ID_PI_BEARING_MINUS_1, ControlsDialog::OnParallelIndexAdjustClick)
+EVT_BUTTON(ID_PI_BEARING_PLUS_1, ControlsDialog::OnParallelIndexAdjustClick)
+EVT_BUTTON(ID_PI_BEARING_MINUS_10, ControlsDialog::OnParallelIndexAdjustClick)
+EVT_BUTTON(ID_PI_BEARING_PLUS_10, ControlsDialog::OnParallelIndexAdjustClick)
+EVT_BUTTON(ID_PI_OFFSET_MINUS_001, ControlsDialog::OnParallelIndexAdjustClick)
+EVT_BUTTON(ID_PI_OFFSET_PLUS_001, ControlsDialog::OnParallelIndexAdjustClick)
+EVT_BUTTON(ID_PI_OFFSET_MINUS_010, ControlsDialog::OnParallelIndexAdjustClick)
+EVT_BUTTON(ID_PI_OFFSET_PLUS_010, ControlsDialog::OnParallelIndexAdjustClick)
 EVT_BUTTON(ID_ZONE1, ControlsDialog::OnZone1ButtonClick)
 EVT_BUTTON(ID_ZONE2, ControlsDialog::OnZone2ButtonClick)
 
@@ -1113,7 +1135,112 @@ void ControlsDialog::CreateControls() {
                                   this);
   }
 
+    // The PARALLEL INDEX button
+  RadarButton* bParallelIndex = new RadarButton(this, ID_PARALLEL_INDEX, g_buttonSize, MENU(_("Parallel Index")));
+  m_cursor_sizer->Add(bParallelIndex, 0, wxALL, BORDER);
+
   m_top_sizer->Hide(m_cursor_sizer);
+
+  //**************** PARALLEL INDEX BOX ****************//
+
+  m_parallel_index_sizer = new wxBoxSizer(wxVERTICAL);
+  m_top_sizer->Add(m_parallel_index_sizer, 0, wxALIGN_CENTER_HORIZONTAL | wxALL, BORDER);
+
+  // The Back button
+  RadarButton* bParallelIndexBack = new RadarButton(this, ID_BACK, g_buttonSize, backButtonStr);
+  m_parallel_index_sizer->Add(bParallelIndexBack, 0, wxALL, BORDER);
+
+  // Parallel Index heading
+  wxStaticText* parallelIndexTitle = new wxStaticText(this, wxID_ANY, _("Parallel Index"));
+  m_parallel_index_sizer->Add(parallelIndexTitle, 0, wxALIGN_CENTER_HORIZONTAL | wxALL, BORDER);
+
+  // Common bearing reference for all PI lines.
+  m_pi_reference_button = new RadarButton(this, ID_PI_REFERENCE, g_buttonSize, _("Bearing reference") + wxT("\n") + _("True"));
+
+  m_parallel_index_sizer->Add(m_pi_reference_button, 0, wxALL, BORDER);
+
+  // Ensure that the control panel matches the PI data model.
+  static_assert(RadarInfo::PI_LINE_COUNT == 4, "Update Parallel Index control panel button definitions");
+
+  // Use two half-width buttons per row.
+  const wxSize piButtonSize(g_buttonSize.GetWidth() / 2, g_buttonSize.GetHeight());
+
+  // Common Parallel Index colour mode.
+  m_pi_colour_mode_button = new RadarButton(this, ID_PI_COLOUR_MODE, g_buttonSize, _("Line colours") + wxT("\n") + _("All white"));
+
+  m_parallel_index_sizer->Add(m_pi_colour_mode_button, 0, wxALL, BORDER);
+
+  // Show All and Hide All
+  wxBoxSizer* piAllSizer = new wxBoxSizer(wxHORIZONTAL);
+
+  RadarButton* bPIShowAll = new RadarButton(this, ID_PI_SHOW_ALL, piButtonSize, _("Show All"));
+
+  RadarButton* bPIHideAll = new RadarButton(this, ID_PI_HIDE_ALL, piButtonSize, _("Hide All"));
+
+  piAllSizer->Add(bPIShowAll, 0, wxALL, BORDER);
+  piAllSizer->Add(bPIHideAll, 0, wxALL, BORDER);
+
+  m_parallel_index_sizer->Add(piAllSizer, 0, wxALIGN_CENTER_HORIZONTAL | wxALL, BORDER);
+
+  // Individual Parallel Index controls
+  for (int i = 0; i < RadarInfo::PI_LINE_COUNT; i++) {
+    wxBoxSizer* piRowSizer = new wxBoxSizer(wxHORIZONTAL);
+
+    wxString label = wxString::Format(wxT("PI %d"), i + 1);
+
+    m_pi_select_buttons[i] = new RadarButton(this, ID_PI_SELECT_1 + i, piButtonSize, label);
+
+    m_pi_visibility_buttons[i] = new RadarButton(this, ID_PI_VISIBLE_1 + i, piButtonSize, _("Off"));
+
+    piRowSizer->Add(m_pi_select_buttons[i], 0, wxALL, BORDER);
+    piRowSizer->Add(m_pi_visibility_buttons[i], 0, wxALL, BORDER);
+
+    m_parallel_index_sizer->Add(piRowSizer, 0, wxALIGN_CENTER_HORIZONTAL | wxALL, BORDER);
+  }
+
+    //**************** PARALLEL INDEX ADJUSTMENT ****************//
+
+  // Helper for creating one row with two adjustment buttons.
+  auto addPIAdjustmentRow = [&](int leftId, const wxString& leftLabel, int rightId, const wxString& rightLabel) {
+    wxBoxSizer* rowSizer = new wxBoxSizer(wxHORIZONTAL);
+
+    RadarButton* leftButton = new RadarButton(this, leftId, piButtonSize, leftLabel);
+
+    RadarButton* rightButton = new RadarButton(this, rightId, piButtonSize, rightLabel);
+
+    rowSizer->Add(leftButton, 0, wxALL, BORDER);
+    rowSizer->Add(rightButton, 0, wxALL, BORDER);
+
+    m_parallel_index_sizer->Add(rowSizer, 0, wxALIGN_CENTER_HORIZONTAL | wxALL, BORDER);
+  };
+
+  // Bearing value
+  m_pi_bearing_text = new wxStaticText(this, wxID_ANY, _("Bearing") + wxT("\n000.0\u00B0 T"), wxDefaultPosition, wxDefaultSize,
+                                       wxALIGN_CENTER_HORIZONTAL);
+
+  m_parallel_index_sizer->Add(m_pi_bearing_text, 0, wxEXPAND | wxALL, BORDER);
+
+  // Fine bearing adjustment
+  addPIAdjustmentRow(ID_PI_BEARING_MINUS_1, wxT("-1\u00B0"), ID_PI_BEARING_PLUS_1, wxT("+1\u00B0"));
+
+  // Coarse bearing adjustment
+  addPIAdjustmentRow(ID_PI_BEARING_MINUS_10, wxT("-10\u00B0"), ID_PI_BEARING_PLUS_10, wxT("+10\u00B0"));
+
+  // Offset value
+  m_pi_offset_text =
+      new wxStaticText(this, wxID_ANY, _("Offset") + wxT("\n0.00 NM"), wxDefaultPosition, wxDefaultSize, wxALIGN_CENTER_HORIZONTAL);
+
+  m_parallel_index_sizer->Add(m_pi_offset_text, 0, wxEXPAND | wxALL, BORDER);
+
+  // Fine offset adjustment
+  addPIAdjustmentRow(ID_PI_OFFSET_MINUS_001, wxT("-0.01"), ID_PI_OFFSET_PLUS_001, wxT("+0.01"));
+
+  // Coarse offset adjustment
+  addPIAdjustmentRow(ID_PI_OFFSET_MINUS_010, wxT("-0.10"), ID_PI_OFFSET_PLUS_010, wxT("+0.10"));
+
+  UpdateParallelIndexButtons();
+
+  m_top_sizer->Hide(m_parallel_index_sizer);
 
   //**************** WINDOW BOX ****************//
 
@@ -1454,6 +1581,10 @@ void ControlsDialog::OnPlusClick(wxCommandEvent& event) {
 }
 
 void ControlsDialog::OnBackClick(wxCommandEvent& event) {
+  if (m_parallel_index_sizer && m_current_sizer == m_parallel_index_sizer) {
+    SwitchTo(m_cursor_sizer, wxT("bearing"));
+    return;
+  }
   if (m_current_sizer == m_edit_sizer) {
     SwitchTo(m_from_sizer, wxT("from (back click)"));
     m_from_control = 0;
@@ -1517,6 +1648,331 @@ void ControlsDialog::OnPowerButtonClick(wxCommandEvent& event) { SwitchTo(m_powe
 void ControlsDialog::OnPreferencesButtonClick(wxCommandEvent& event) { m_pi->ShowPreferencesDialog(m_pi->m_parent_window); }
 
 void ControlsDialog::OnBearingButtonClick(wxCommandEvent& event) { SwitchTo(m_cursor_sizer, wxT("bearing")); }
+
+void ControlsDialog::OnParallelIndexButtonClick(wxCommandEvent& event) {
+  UpdateParallelIndexButtons();
+  SwitchTo(m_parallel_index_sizer, wxT("parallel index"));
+}
+
+void ControlsDialog::OnParallelIndexReferenceClick(wxCommandEvent& event) {
+  if (!m_ri || !m_pi) {
+    return;
+  }
+
+  // Determine the requested reference.
+  const auto currentReference = m_ri->m_parallel_index_reference;
+
+  const auto newReference = currentReference == RadarInfo::ParallelIndexReference::True
+                                ? RadarInfo::ParallelIndexReference::Relative
+                                : RadarInfo::ParallelIndexReference::True;
+
+  // Always attempt the normal reference conversion first.
+  bool changed = m_ri->SetParallelIndexReference(newReference);
+  bool changedWithoutHeading = false;
+
+  double heading = 0.0;
+
+  // Allow an explicitly confirmed fallback from True to
+  // Relative when no valid heading is available.
+  if (!changed && currentReference == RadarInfo::ParallelIndexReference::True && !m_pi->GetParallelIndexHeading(heading)) {
+    const int answer = wxMessageBox(_("No valid heading is available.\n\n"
+                                      "When switching to relative bearings without heading, "
+                                      "the numeric bearings will be retained without conversion. "
+                                      "The directions of the lines may therefore change.\n\n"
+                                      "All PI lines will be hidden and must be shown again.\n\n"
+                                      "Without heading, relative PI lines require unstabilized "
+                                      "Head Up.\n\n"
+                                      "Do you want to continue?"),
+                                    _("Parallel Index - bearing reference change"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this);
+
+    if (answer != wxYES) {
+      wxLogMessage(wxT("RADAR_PI: Radar %d PI reference change cancelled"), static_cast<int>(m_ri->m_radar) + 1);
+
+      UpdateParallelIndexButtons();
+      SetMenuAutoHideTimeout();
+      return;
+    }
+
+    // Heading may have become available while the
+    // confirmation dialog was open.
+    if (m_ri->m_parallel_index_reference == currentReference) {
+      changed = m_ri->SetParallelIndexReference(newReference);
+
+      if (!changed) {
+        changedWithoutHeading = m_ri->SetParallelIndexRelativeWithoutHeading();
+
+        changed = changedWithoutHeading;
+      }
+    }
+  }
+
+  if (changedWithoutHeading) {
+    wxLogMessage(wxT("RADAR_PI: Radar %d PI reference changed to Relative "
+                     "without heading; all PI lines hidden"),
+                 static_cast<int>(m_ri->m_radar) + 1);
+
+  } else if (changed) {
+    wxLogMessage(wxT("RADAR_PI: Radar %d PI reference changed to %s"), static_cast<int>(m_ri->m_radar) + 1,
+                 newReference == RadarInfo::ParallelIndexReference::True ? wxT("True") : wxT("Relative"));
+
+  } else {
+    wxLogMessage(wxT("RADAR_PI: Radar %d PI reference change rejected"), static_cast<int>(m_ri->m_radar) + 1);
+  }
+
+  UpdateParallelIndexButtons();
+  SetMenuAutoHideTimeout();
+}
+
+void ControlsDialog::OnParallelIndexColourModeClick(wxCommandEvent& event) {
+  if (!m_ri) {
+    return;
+  }
+
+  // Toggle the colour mode for all PI lines on this radar.
+  const bool allWhite = !m_ri->GetParallelIndexAllWhite();
+
+  m_ri->SetParallelIndexAllWhite(allWhite);
+
+  wxLogMessage(wxT("RADAR_PI: Radar %d PI colour mode changed to %s"), static_cast<int>(m_ri->m_radar) + 1,
+               allWhite ? wxT("All white") : wxT("Individual"));
+
+  UpdateParallelIndexButtons();
+  SetMenuAutoHideTimeout();
+}
+
+void ControlsDialog::UpdateParallelIndexButtons() {
+  if (!m_ri) {
+    return;
+  }
+
+  // Update the common Parallel Index colour mode button.
+  if (m_pi_colour_mode_button) {
+    wxString colourModeLabel = _("Line colours");
+    colourModeLabel << wxT("\n");
+
+    if (m_ri->GetParallelIndexAllWhite()) {
+      colourModeLabel << _("All white");
+    } else {
+      colourModeLabel << _("Individual");
+    }
+
+    if (m_pi_colour_mode_button->GetLabel() != colourModeLabel) {
+      m_pi_colour_mode_button->SetLabel(colourModeLabel);
+    }
+  }
+
+  // Update the common PI bearing reference.
+  if (m_pi_reference_button) {
+    const bool referenceIsTrue = m_ri->m_parallel_index_reference == RadarInfo::ParallelIndexReference::True;
+
+    const wxString referenceName = referenceIsTrue ? _("True") : _("Relative");
+
+    double heading = 0.0;
+
+    const bool hasHeading = m_pi && m_pi->GetParallelIndexHeading(heading);
+
+    // True to Relative is allowed without heading after
+    // explicit user confirmation. The reverse requires heading.
+    const bool canChangeReference = m_pi && (hasHeading || referenceIsTrue);
+
+    wxString referenceLabel;
+
+    if (hasHeading) {
+      referenceLabel = _("Bearing reference");
+      referenceLabel << wxT("\n") << referenceName;
+
+    } else {
+      referenceLabel = _("Reference");
+      referenceLabel << wxT(": ") << referenceName;
+      referenceLabel << wxT("\n");
+
+      if (referenceIsTrue) {
+        referenceLabel << _("Switch to Relative");
+      } else {
+        referenceLabel << _("Heading required");
+      }
+    }
+
+    if (m_pi_reference_button->GetLabel() != referenceLabel) {
+      m_pi_reference_button->SetLabel(referenceLabel);
+    }
+
+    if (m_pi_reference_button->IsEnabled() != canChangeReference) {
+      m_pi_reference_button->Enable(canChangeReference);
+    }
+  }
+
+  const int activeIndex = m_ri->GetActiveParallelIndex();
+
+  // Update the individual PI buttons.
+  for (int i = 0; i < RadarInfo::PI_LINE_COUNT; i++) {
+    if (!m_pi_select_buttons[i] || !m_pi_visibility_buttons[i]) {
+      continue;
+    }
+
+    wxString selectLabel = wxString::Format(wxT("PI %d"), i + 1);
+
+    if (i == activeIndex) {
+      selectLabel << wxT("\n") << _("Active");
+    }
+
+    if (m_pi_select_buttons[i]->GetLabel() != selectLabel) {
+      m_pi_select_buttons[i]->SetLabel(selectLabel);
+    }
+
+    const wxString visibilityLabel = m_ri->m_parallel_index_lines[i].visible ? _("On") : _("Off");
+
+    if (m_pi_visibility_buttons[i]->GetLabel() != visibilityLabel) {
+      m_pi_visibility_buttons[i]->SetLabel(visibilityLabel);
+    }
+  }
+
+  // Validate the active PI index.
+  if (activeIndex < 0 || activeIndex >= RadarInfo::PI_LINE_COUNT) {
+    return;
+  }
+
+  if (!m_pi_bearing_text || !m_pi_offset_text) {
+    return;
+  }
+
+  // Read the active line's stored values.
+  const auto& line = m_ri->m_parallel_index_lines[activeIndex];
+
+  const bool trueReference = m_ri->m_parallel_index_reference == RadarInfo::ParallelIndexReference::True;
+
+  const wxChar* reference = trueReference ? wxT("T") : wxT("R");
+
+  // Avoid displaying 360.0 degrees due to rounding.
+  const double displayBearing = line.bearing >= 359.95 ? 0.0 : line.bearing;
+
+  // Bearing label
+  wxString bearingLabel = wxString::Format(wxT("PI %d - "), activeIndex + 1);
+
+  bearingLabel << _("Bearing") << wxT("\n");
+
+  bearingLabel << wxString::Format(wxT("%05.1f\u00B0 %s"), displayBearing, reference);
+
+  // Offset label
+  wxString offsetLabel = _("Offset");
+
+  offsetLabel << wxT("\n");
+
+  // Avoid a negative zero in the displayed value.
+  const double displayOffset = line.offset_nm > -0.005 && line.offset_nm < 0.005 ? 0.0 : line.offset_nm;
+
+  offsetLabel << wxString::Format(wxT("%+.2f NM"), displayOffset);
+
+  bool layoutChanged = false;
+
+  if (m_pi_bearing_text->GetLabel() != bearingLabel) {
+    m_pi_bearing_text->SetLabel(bearingLabel);
+    layoutChanged = true;
+  }
+
+  if (m_pi_offset_text->GetLabel() != offsetLabel) {
+    m_pi_offset_text->SetLabel(offsetLabel);
+    layoutChanged = true;
+  }
+
+  if (layoutChanged && m_top_sizer && m_current_sizer == m_parallel_index_sizer) {
+    Layout();
+  }
+}
+
+void ControlsDialog::OnParallelIndexSelectClick(wxCommandEvent& event) {
+  if (!m_ri) {
+    return;
+  }
+
+  const int index = event.GetId() - ID_PI_SELECT_1;
+
+  if (m_ri->SetActiveParallelIndex(index)) {
+    UpdateParallelIndexButtons();
+    SetMenuAutoHideTimeout();
+  }
+}
+
+void ControlsDialog::OnParallelIndexVisibilityClick(wxCommandEvent& event) {
+  if (!m_ri) {
+    return;
+  }
+
+  const int id = event.GetId();
+
+  if (id == ID_PI_SHOW_ALL) {
+    m_ri->SetAllParallelIndexVisible(true);
+
+  } else if (id == ID_PI_HIDE_ALL) {
+    m_ri->SetAllParallelIndexVisible(false);
+
+  } else {
+    const int index = id - ID_PI_VISIBLE_1;
+
+    if (!m_ri->ToggleParallelIndexVisible(index)) {
+      return;
+    }
+  }
+
+  UpdateParallelIndexButtons();
+  SetMenuAutoHideTimeout();
+}
+
+void ControlsDialog::OnParallelIndexAdjustClick(wxCommandEvent& event) {
+  if (!m_ri) {
+    return;
+  }
+
+  const int index = m_ri->GetActiveParallelIndex();
+
+  if (index < 0 || index >= RadarInfo::PI_LINE_COUNT) {
+    return;
+  }
+
+  bool adjusted = false;
+
+  switch (event.GetId()) {
+    case ID_PI_BEARING_MINUS_1:
+      adjusted = m_ri->AdjustParallelIndexBearing(index, -1.0);
+      break;
+
+    case ID_PI_BEARING_PLUS_1:
+      adjusted = m_ri->AdjustParallelIndexBearing(index, 1.0);
+      break;
+
+    case ID_PI_BEARING_MINUS_10:
+      adjusted = m_ri->AdjustParallelIndexBearing(index, -10.0);
+      break;
+
+    case ID_PI_BEARING_PLUS_10:
+      adjusted = m_ri->AdjustParallelIndexBearing(index, 10.0);
+      break;
+
+    case ID_PI_OFFSET_MINUS_001:
+      adjusted = m_ri->AdjustParallelIndexOffset(index, -0.01);
+      break;
+
+    case ID_PI_OFFSET_PLUS_001:
+      adjusted = m_ri->AdjustParallelIndexOffset(index, 0.01);
+      break;
+
+    case ID_PI_OFFSET_MINUS_010:
+      adjusted = m_ri->AdjustParallelIndexOffset(index, -0.10);
+      break;
+
+    case ID_PI_OFFSET_PLUS_010:
+      adjusted = m_ri->AdjustParallelIndexOffset(index, 0.10);
+      break;
+
+    default:
+      return;
+  }
+
+  if (adjusted) {
+    UpdateParallelIndexButtons();
+    SetMenuAutoHideTimeout();
+  }
+}
 
 void ControlsDialog::OnMessageButtonClick(wxCommandEvent& event) {
   SetMenuAutoHideTimeout();
@@ -2381,6 +2837,8 @@ void ControlsDialog::UpdateControlValues(bool refreshAll) {
     }
     m_bearing_buttons[b]->SetLabel(o);
   }
+
+  UpdateParallelIndexButtons();
 
   if (m_targets_on_ppi_button) {
     m_targets_on_ppi_button->UpdateLabel();

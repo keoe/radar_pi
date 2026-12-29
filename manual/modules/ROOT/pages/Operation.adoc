@@ -165,6 +165,119 @@ scanner it will be converted into an AIS-like target that is shown both
 on the PPI window (if enabled on the View menu) and the chart displays.
 The plugin supports 50 (M)ARPA targets. See Guard Zones below for ARPA.
 
+=== Parallel Index
+
+Parallel Index (PI) provides four independently adjustable lines in the
+PPI window. Each line is defined by a bearing and a signed perpendicular
+offset from own ship. PI lines are not drawn on the chart radar overlay.
+
+Open _Cursor > Parallel Index_ in the radar control menu. Select PI 1,
+PI 2, PI 3 or PI 4 to make it the active line. The adjacent _On/Off_
+button toggles its visibility; _Show All_ and _Hide All_ control all
+four lines. Selecting a hidden line does not make it visible.
+
+The active line's bearing can be adjusted in steps of 1° or 10° and
+its offset in steps of 0.01 or 0.10 NM. A positive offset is to the
+right of the directed bearing and a negative offset is to the left.
+Changing the bearing preserves the offset, and changing the offset
+preserves the bearing.
+
+_Line colours_ switches between _All white_ and _Individual_. The
+active line is identified by a frame around its label. The bottom-left
+readout shows the bearing and signed offset of each enabled line for
+which the display reference is valid, for example
+`PI2=000.0°T -0.25 NM`. A readout can remain visible when the line's
+offset is outside the current radar range.
+
+==== Bearing reference
+
+The _Bearing reference_ setting applies to all four PI lines. _True_
+(T) uses bearings relative to true north; _Relative_ (R) uses bearings
+relative to own ship's heading. With valid heading data, changing this
+setting preserves the line geometry by converting the stored bearings.
+
+PI lines support Head Up, Stabilized Up, North Up and COG Up when the
+required reference data is available. If valid heading is lost, lines
+requiring heading are not displayed. Relative PI in unstabilized Head
+Up can be used without heading. COG is not a substitute for heading
+when displaying PI lines that require it.
+
+Without valid heading, switching from True to Relative requires
+confirmation. The numerical bearings are retained without conversion
+and all PI lines are hidden. Check the settings before showing the
+lines again, as their directions may have changed. Returning to True
+requires valid heading data.
+
+==== Keyboard shortcuts
+
+The following shortcuts operate on Radar 1 with keyboard focus in
+the chart or PPI window. Use the number keys in the top row for
+Ctrl+5 through Ctrl+8.
+
+[cols="2,1",options="header"]
+|===
+|Function |Shortcut
+|Select PI 1 |Ctrl+F1
+|Select PI 2 |Ctrl+F2
+|Select PI 3 |Ctrl+F3
+|Select PI 4 |Ctrl+F4
+|Decrease bearing by 1° |Ctrl+F5
+|Increase bearing by 1° |Ctrl+F6
+|Decrease bearing by 10° |Ctrl+5
+|Increase bearing by 10° |Ctrl+6
+|Decrease offset by 0.01 NM |Ctrl+F7
+|Increase offset by 0.01 NM |Ctrl+F8
+|Decrease offset by 0.10 NM |Ctrl+7
+|Increase offset by 0.10 NM |Ctrl+8
+|Toggle visibility of active PI |Ctrl+F9
+|Toggle visibility of all PI lines |Ctrl+F10
+|===
+
+Ctrl+F10 shows all lines if none is enabled; otherwise it hides all
+lines. Hidden lines can be selected and adjusted. PI settings can also
+be adjusted in Standby using the control menu or keyboard shortcuts.
+
+==== Mouse operation
+
+While transmitting, visible PI lines can be selected and adjusted
+directly in the PPI window. Start on a line or its label; the line
+does not need to be selected first.
+
+[cols="1,2",options="header"]
+|===
+|Mouse operation |Function
+|Ctrl + left-click |Select the line.
+|Ctrl + left-drag |Move the line parallel to itself, adjusting the offset in steps of 0.01 NM.
+|Ctrl+Shift + left-drag |Rotate the line about own ship, adjusting the bearing in steps of 0.1° without changing its offset.
+|Release left mouse button |Complete the adjustment.
+|Esc |Cancel the adjustment and restore its initial value.
+|===
+
+Ctrl+Shift + left-click without dragging also selects a line. The
+mouse pointer indicates the available operation. Rotation cannot start
+too close to own ship. Loss of focus or mouse capture, or a change
+that invalidates the drag, cancels the adjustment and restores its
+initial value.
+
+==== Default settings
+
+On start-up, PI 1 is active, all four lines are hidden, the common
+bearing reference is True and the colour mode is All white.
+
+[cols="1,1,1,1",options="header"]
+|===
+|Line |Bearing |Offset |Individual colour
+|PI 1 |000.0° T |-0.50 NM |White
+|PI 2 |000.0° T |-0.25 NM |Magenta
+|PI 3 |000.0° T |+0.25 NM |Blue
+|PI 4 |000.0° T |+0.50 NM |Yellow
+|===
+
+PI settings are retained when changing range, using Off Center or
+switching between Standby and Transmitting. PI lines and their readouts
+are not drawn in Standby. PI settings are not saved and return to the
+defaults when the plugin is restarted.
+
 == Guard zones menu
 
 image::radar_menu_guard_zones.png[Guard zones menu]

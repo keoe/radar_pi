@@ -90,7 +90,36 @@ enum { // process ID's
     ID_MESSAGE,
     ID_BPOS,
 
-    ID_BEARING_SET, // next one should be BEARING_LINES higher
+    ID_PARALLEL_INDEX,
+
+    ID_PI_REFERENCE,
+
+    ID_PI_COLOUR_MODE,
+
+  ID_PI_SHOW_ALL,
+  ID_PI_HIDE_ALL,
+
+  ID_PI_SELECT_1,
+  ID_PI_SELECT_2,
+  ID_PI_SELECT_3,
+  ID_PI_SELECT_4,
+
+  ID_PI_VISIBLE_1,
+  ID_PI_VISIBLE_2,
+  ID_PI_VISIBLE_3,
+  ID_PI_VISIBLE_4,
+
+  ID_PI_BEARING_MINUS_1,
+  ID_PI_BEARING_PLUS_1,
+  ID_PI_BEARING_MINUS_10,
+  ID_PI_BEARING_PLUS_10,
+
+  ID_PI_OFFSET_MINUS_001,
+  ID_PI_OFFSET_PLUS_001,
+  ID_PI_OFFSET_MINUS_010,
+  ID_PI_OFFSET_PLUS_010,
+
+  ID_BEARING_SET,  // next one should be BEARING_LINES higher
     ID_NEXT = ID_BEARING_SET + BEARING_LINES,
 
 };
@@ -153,6 +182,7 @@ public:
         m_guard_sizer = 0;
         m_adjust_sizer = 0;
         m_cursor_sizer = 0;
+        m_parallel_index_sizer = 0;
         m_installation_sizer = 0;
         m_no_transmit_sizer = 0;
         m_power_sizer = 0;
@@ -180,6 +210,12 @@ public:
         m_arpa_box = 0;
         m_alarm = 0;
         CLEAR_STRUCT(m_bearing_buttons);
+        m_pi_reference_button = 0;
+        m_pi_colour_mode_button = 0;
+        CLEAR_STRUCT(m_pi_select_buttons);
+        CLEAR_STRUCT(m_pi_visibility_buttons);
+        m_pi_bearing_text = 0;
+        m_pi_offset_text = 0;
         m_clear_cursor = 0;
         m_acquire_target = 0;
         m_delete_target = 0;
@@ -340,6 +376,7 @@ protected:
     wxBoxSizer* m_guardzone_sizer; // The menu sizer with Guard Zone 1 + 2
     wxBoxSizer* m_adjust_sizer;
     wxBoxSizer* m_cursor_sizer;
+    wxBoxSizer* m_parallel_index_sizer;
     wxBoxSizer* m_installation_sizer;
     wxBoxSizer* m_no_transmit_sizer;
     wxBoxSizer* m_power_sizer;
@@ -380,6 +417,12 @@ protected:
 
     // Cursor controls
     wxButton* m_bearing_buttons[BEARING_LINES];
+    wxButton* m_pi_select_buttons[4];
+    wxButton* m_pi_visibility_buttons[4];
+    wxButton* m_pi_reference_button;
+    wxButton* m_pi_colour_mode_button;
+    wxStaticText* m_pi_bearing_text;
+    wxStaticText* m_pi_offset_text;
     wxButton* m_clear_cursor;
     wxButton* m_acquire_target;
     wxButton* m_delete_target;
@@ -494,6 +537,13 @@ public:
     void OnGuardZoneButtonClick(wxCommandEvent& event);
     void OnWindowButtonClick(wxCommandEvent& event);
     void OnViewButtonClick(wxCommandEvent& event);
+    void OnParallelIndexButtonClick(wxCommandEvent& event);
+    void OnParallelIndexReferenceClick(wxCommandEvent& event);
+    void OnParallelIndexColourModeClick(wxCommandEvent& event);
+    void OnParallelIndexSelectClick(wxCommandEvent& event);
+    void OnParallelIndexVisibilityClick(wxCommandEvent& event);
+    void OnParallelIndexAdjustClick(wxCommandEvent& event);
+    void UpdateParallelIndexButtons();
     void OnInstallationButtonClick(wxCommandEvent& event);
     void OnNoTransmitButtonClick(wxCommandEvent& event);
     void OnSectorBlankButtonClick(wxCommandEvent& event);

@@ -35,6 +35,9 @@
 #include "RadarInfo.h"
 #include "TextureFont.h"
 #include "drawutil.h"
+#include <cmath>
+#include "ControlsDialog.h"
+#include <wx/utils.h>
 
 PLUGIN_BEGIN_NAMESPACE
 
@@ -46,6 +49,11 @@ EVT_MOUSEWHEEL(RadarCanvas::OnMouseWheel)
 EVT_LEFT_DOWN(RadarCanvas::OnMouseClickDown)
 EVT_MOTION(RadarCanvas::OnMouseMotion)
 EVT_LEFT_UP(RadarCanvas::OnMouseClickUp)
+EVT_LEFT_DCLICK(RadarCanvas::OnMouseDoubleClick)
+EVT_MOUSE_CAPTURE_LOST(RadarCanvas::OnMouseCaptureLost)
+EVT_LEAVE_WINDOW(RadarCanvas::OnParallelIndexMouseLeave)
+EVT_KILL_FOCUS(RadarCanvas::OnParallelIndexFocusLost)
+EVT_SHOW(RadarCanvas::OnParallelIndexWindowShow)
 EVT_KEY_DOWN(RadarCanvas::OnKeyEvent)
 EVT_KEY_UP(RadarCanvas::OnKeyEvent)
 EVT_CHAR(RadarCanvas::OnKeyEvent)
@@ -69,6 +77,10 @@ RadarCanvas::RadarCanvas(radar_pi *pi, RadarInfo *ri, wxWindow *parent, wxSize s
 }
 
 RadarCanvas::~RadarCanvas() {
+  // Cancel PI interaction before destroying the canvas.
+  if (m_pi_mouse_gesture) {
+    FinishParallelIndexMouseGesture(true, false);
+  }
   LOG_VERBOSE(wxT("%s destroy OpenGL canvas"), m_ri->m_name.c_str());
   delete m_context;
   delete m_zero_context;
@@ -79,6 +91,10 @@ RadarCanvas::~RadarCanvas() {
 }
 
 void RadarCanvas::OnSize(wxSizeEvent &evt) {
+  // Cancel PI interaction before changing the canvas geometry.
+  if (m_pi_mouse_gesture) {
+    FinishParallelIndexMouseGesture(true);
+  }
   wxSize parentSize = m_parent->GetSize();
   LOG_DIALOG(wxT("%s resize OpenGL canvas to %d, %d"), m_ri->m_name.c_str(), parentSize.x, parentSize.y);
   Refresh(false);
@@ -530,6 +546,435 @@ void RadarCanvas::Render_EBL_VRM(const wxSize &clientSize, float radius) {
   glPopMatrix();
 }
 
+void RadarCanvas::RenderParallelIndex(const wxSize &clientSize, float radius, std::vector<ParallelIndexLabel> &labels) {
+  labels.clear();
+  if (!m_ri) {
+    return;
+  }
+
+  if (m_ri->m_state.GetValue() != RADAR_TRANSMIT) {
+    return;
+  }
+
+  const int display_range = m_ri->GetDisplayRange();
+
+  if (display_range <= 0 || !std::isfinite(radius) || radius <= 0.0f) {
+    return;
+  }
+
+  // Store the display geometry used for hit testing.
+  m_pi_hit_size = clientSize;
+  m_pi_hit_range = display_range;
+  m_pi_hit_orientation = m_ri->GetOrientation();
+  m_pi_hit_reference = static_cast<int>(m_ri->m_parallel_index_reference);
+
+  m_pi_hit_zoom = m_ri->m_panel_zoom;
+
+  m_pi_hit_shift_x = m_ri->m_off_center.x + m_ri->m_drag.x;
+
+  m_pi_hit_shift_y = m_ri->m_off_center.y + m_ri->m_drag.y;
+
+  // Calculate the radar centre before applying Off Center.
+  const double center_x = clientSize.GetWidth() / 2.0;
+  const double center_y = clientSize.GetHeight() / 2.0;
+
+  // Determine the currently selected PI line.
+  const int active_index = m_ri->GetActiveParallelIndex();
+
+  // Render each parallel index line independently.
+  for (int index = 0; index < RadarInfo::PI_LINE_COUNT; index++) {
+    const auto &line = m_ri->m_parallel_index_lines[index];
+
+    // Skip hidden lines.
+    if (!line.visible) {
+      continue;
+    }
+
+    // Calculate the bearing for the current radar orientation.
+    double bearing_degrees = 0.0;
+
+    if (!m_ri->GetParallelIndexDisplayBearing(index, bearing_degrees)) {
+      continue;
+    }
+
+    // Convert the signed offset from nautical miles to pixels.
+    const double offset_pixels = line.offset_nm * 1852.0 * radius / display_range;
+
+    // Skip lines outside the displayed radar range.
+    if (!std::isfinite(offset_pixels) || std::abs(offset_pixels) >= radius) {
+      continue;
+    }
+
+    // Convert the line bearing to radians.
+    const double angle = deg2rad(bearing_degrees);
+
+    // Unit vector along the PI line.
+    const double direction_x = std::sin(angle);
+    const double direction_y = -std::cos(angle);
+
+    // Unit vector perpendicular to the right of the PI line.
+    const double normal_x = std::cos(angle);
+    const double normal_y = std::sin(angle);
+
+    // Calculate the midpoint of the PI line.
+    const double midpoint_x = center_x + offset_pixels * normal_x;
+
+    const double midpoint_y = center_y + offset_pixels * normal_y;
+
+    // Calculate half the length of the visible line.
+    const double half_length = std::sqrt(static_cast<double>(radius) * radius - offset_pixels * offset_pixels);
+
+    // Determine the colour used for both the PI line and its label.
+    const bool all_white = m_ri->GetParallelIndexAllWhite();
+
+    const unsigned char red = all_white ? 255 : line.red;
+    const unsigned char green = all_white ? 255 : line.green;
+    const unsigned char blue = all_white ? 255 : line.blue;
+
+    // An empty rectangle indicates that no label was rendered.
+    wxRect hit_label;
+
+    // The initial endpoints describe the entire PI line.
+    double start_distance = -half_length;
+    double end_distance = half_length;
+
+    // Measure the label using the existing radar font.
+    const wxString label = wxString::Format(wxT("%d"), index + 1);
+
+    int label_width = 0;
+    int label_height = 0;
+
+    m_FontNormal.GetTextExtent(label, &label_width, &label_height);
+
+    // Calculate the space required around the label.
+    const double margin = GetScaledSize(4);
+    const double minimum_line_length = GetScaledSize(6);
+
+    const double half_label_width = label_width / 2.0;
+    const double half_label_height = label_height / 2.0;
+
+    const double label_clearance = std::sqrt(half_label_width * half_label_width + half_label_height * half_label_height) + margin;
+
+    // Include the Off Center transformation when calculating
+    // the label position in screen coordinates.
+    const double shift_x = m_ri->m_off_center.x + m_ri->m_drag.x;
+
+    const double shift_y = m_ri->m_off_center.y + m_ri->m_drag.y;
+
+    const double screen_midpoint_x = midpoint_x + shift_x;
+    const double screen_midpoint_y = midpoint_y + shift_y;
+
+    // Keep the entire label inside the radar circle.
+    const double safe_radius = radius - label_clearance;
+
+    // Only create a label when there is sufficient space.
+    if (label_width > 0 && label_height > 0 && safe_radius > std::abs(offset_pixels) && std::isfinite(screen_midpoint_x) &&
+        std::isfinite(screen_midpoint_y)) {
+      const double safe_half_length = std::sqrt(safe_radius * safe_radius - offset_pixels * offset_pixels);
+
+      double label_min_distance = -safe_half_length;
+      double label_max_distance = safe_half_length;
+
+      // Clip the possible label positions to one screen axis.
+      auto clipLabelAxis = [&](double midpoint, double direction, double lower_limit, double upper_limit) -> bool {
+        if (lower_limit > upper_limit) {
+          return false;
+        }
+
+        // The line may be parallel to this screen boundary.
+        if (std::abs(direction) < 1e-9) {
+          return midpoint >= lower_limit && midpoint <= upper_limit;
+        }
+
+        const double position1 = (lower_limit - midpoint) / direction;
+
+        const double position2 = (upper_limit - midpoint) / direction;
+
+        label_min_distance = std::fmax(label_min_distance, std::fmin(position1, position2));
+
+        label_max_distance = std::fmin(label_max_distance, std::fmax(position1, position2));
+
+        return label_min_distance <= label_max_distance;
+      };
+
+      // Keep the entire label inside the visible radar window.
+      const bool fits_horizontally = clipLabelAxis(screen_midpoint_x, direction_x, half_label_width + margin,
+                                                   clientSize.GetWidth() - half_label_width - margin);
+
+      const bool fits_vertically = fits_horizontally && clipLabelAxis(screen_midpoint_y, direction_y, half_label_height + margin,
+                                                                      clientSize.GetHeight() - half_label_height - margin);
+
+      if (fits_vertically && label_max_distance - label_min_distance > label_clearance + minimum_line_length) {
+        // Screen Y increases downwards.
+        // For a horizontal line, select the right endpoint.
+        const bool use_end = direction_y > 1e-9 || (std::abs(direction_y) <= 1e-9 && direction_x > 0.0);
+
+        const double label_distance = use_end ? label_max_distance : label_min_distance;
+
+        // Calculate the top-left corner of the horizontal label.
+        const int label_x = static_cast<int>(std::lround(screen_midpoint_x + label_distance * direction_x - half_label_width));
+
+        const int label_y = static_cast<int>(std::lround(screen_midpoint_y + label_distance * direction_y - half_label_height));
+
+        // Store the label for rendering in the text layer.
+        labels.push_back({label, label_x, label_y, red, green, blue, label_width, label_height, index == active_index});
+
+        // Save the label rectangle for mouse hit testing.
+        hit_label = wxRect(label_x, label_y, label_width, label_height);
+
+        // Leave a small gap between the line and its label.
+        if (use_end) {
+          end_distance = label_distance - label_clearance;
+        } else {
+          start_distance = label_distance + label_clearance;
+        }
+      }
+    }
+
+    // Calculate the displayed endpoints of the PI line.
+    const double x1 = midpoint_x + start_distance * direction_x;
+    const double y1 = midpoint_y + start_distance * direction_y;
+
+    const double x2 = midpoint_x + end_distance * direction_x;
+    const double y2 = midpoint_y + end_distance * direction_y;
+
+    // Save the rendered line in screen coordinates.
+    // The stored endpoints include the Off Center transformation.
+    m_parallel_index_hit_areas.push_back(
+        {index, x1 + shift_x, y1 + shift_y, x2 + shift_x, y2 + shift_y, hit_label, line.bearing, line.offset_nm});
+
+    // Preserve the existing OpenGL state.
+    glPushAttrib(GL_CURRENT_BIT | GL_LINE_BIT | GL_ENABLE_BIT);
+
+    glPushMatrix();
+
+    // Apply the same Off Center transformation as EBL/VRM.
+    glTranslated(m_ri->m_off_center.x + m_ri->m_drag.x, m_ri->m_off_center.y + m_ri->m_drag.y, 0.0);
+
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_LINE_STIPPLE);
+
+    // Apply the same colour as the corresponding PI label.
+    glColor3ub(red, green, blue);
+
+    glLineWidth(1.0f);
+
+    glBegin(GL_LINES);
+    glVertex2d(x1, y1);
+    glVertex2d(x2, y2);
+    glEnd();
+
+    // Restore the original OpenGL state.
+    glPopMatrix();
+    glPopAttrib();
+  }
+}
+
+int RadarCanvas::FindParallelIndexAtPixel(const wxPoint &position) {
+  // Only test a visible and operational radar canvas.
+  if (!m_ri || !m_pi || !IsShown() || !m_pi->IsInitialized() || !m_pi->IsOpenGLEnabled()) {
+    return -1;
+  }
+
+  if (m_ri->m_state.GetValue() != RADAR_TRANSMIT || m_parallel_index_hit_areas.empty()) {
+    return -1;
+  }
+
+  const wxSize logical_size = GetClientSize();
+  const wxSize client_size = GetScaledSize(logical_size);
+
+  // Reject geometry from a previous display configuration.
+  if (client_size != m_pi_hit_size || m_ri->GetDisplayRange() != m_pi_hit_range || m_ri->GetOrientation() != m_pi_hit_orientation ||
+      static_cast<int>(m_ri->m_parallel_index_reference) != m_pi_hit_reference || m_ri->m_panel_zoom != m_pi_hit_zoom ||
+      m_ri->m_off_center.x + m_ri->m_drag.x != m_pi_hit_shift_x || m_ri->m_off_center.y + m_ri->m_drag.y != m_pi_hit_shift_y) {
+    return -1;
+  }
+
+  // Reject mouse positions outside the radar canvas.
+  if (position.x < 0 || position.x >= logical_size.GetWidth() || position.y < 0 || position.y >= logical_size.GetHeight()) {
+    return -1;
+  }
+
+  // Convert the mouse position to OpenGL screen coordinates.
+  const double mouse_x = GetScaledSize(position.x);
+  const double mouse_y = GetScaledSize(position.y);
+
+  const double tolerance = GetScaledSize(6);
+  const double tolerance_squared = tolerance * tolerance;
+
+  int best_index = -1;
+  double best_distance_squared = tolerance_squared + 1.0;
+
+  const int active_index = m_ri->GetActiveParallelIndex();
+
+  // Find the closest rendered PI line or label.
+  for (const auto &hit : m_parallel_index_hit_areas) {
+    const int index = hit.index;
+
+    if (index < 0 || index >= RadarInfo::PI_LINE_COUNT) {
+      continue;
+    }
+
+    const auto &line = m_ri->m_parallel_index_lines[index];
+
+    // Reject hidden or modified lines.
+    if (!line.visible || line.bearing != hit.bearing || line.offset_nm != hit.offset_nm) {
+      continue;
+    }
+
+    // Reject lines whose bearing can no longer be displayed.
+    double display_bearing = 0.0;
+
+    if (!m_ri->GetParallelIndexDisplayBearing(index, display_bearing)) {
+      continue;
+    }
+
+    double distance_squared = tolerance_squared + 1.0;
+
+    // Calculate the distance to the visible line segment.
+    const double dx = hit.x2 - hit.x1;
+    const double dy = hit.y2 - hit.y1;
+
+    if (std::isfinite(hit.x1) && std::isfinite(hit.y1) && std::isfinite(hit.x2) && std::isfinite(hit.y2)) {
+      // Clip the line segment to the radar canvas.
+      double t_min = 0.0;
+      double t_max = 1.0;
+
+      auto clipAxis = [&](double start, double direction, double lower, double upper) -> bool {
+        if (std::abs(direction) < 1e-9) {
+          return start >= lower && start <= upper;
+        }
+
+        const double t1 = (lower - start) / direction;
+        const double t2 = (upper - start) / direction;
+
+        t_min = std::fmax(t_min, std::fmin(t1, t2));
+        t_max = std::fmin(t_max, std::fmax(t1, t2));
+
+        return t_min <= t_max;
+      };
+
+      if (clipAxis(hit.x1, dx, 0.0, client_size.GetWidth()) && clipAxis(hit.y1, dy, 0.0, client_size.GetHeight())) {
+        const double ax = hit.x1 + t_min * dx;
+        const double ay = hit.y1 + t_min * dy;
+
+        const double bx = hit.x1 + t_max * dx;
+        const double by = hit.y1 + t_max * dy;
+
+        const double vx = bx - ax;
+        const double vy = by - ay;
+
+        const double length_squared = vx * vx + vy * vy;
+
+        if (length_squared > 1e-9) {
+          // Find the closest point on the visible segment.
+          const double projection = ((mouse_x - ax) * vx + (mouse_y - ay) * vy) / length_squared;
+
+          const double t = std::fmax(0.0, std::fmin(1.0, projection));
+
+          const double closest_x = ax + t * vx;
+          const double closest_y = ay + t * vy;
+
+          const double distance_x = mouse_x - closest_x;
+          const double distance_y = mouse_y - closest_y;
+
+          distance_squared = distance_x * distance_x + distance_y * distance_y;
+        }
+      }
+    }
+
+    // Also allow selection using the PI label.
+    if (!hit.label_rect.IsEmpty()) {
+      const double label_dx = std::fmax(0.0, std::fmax(hit.label_rect.GetLeft() - mouse_x, mouse_x - hit.label_rect.GetRight()));
+
+      const double label_dy = std::fmax(0.0, std::fmax(hit.label_rect.GetTop() - mouse_y, mouse_y - hit.label_rect.GetBottom()));
+
+      const double label_distance_squared = label_dx * label_dx + label_dy * label_dy;
+
+      distance_squared = std::fmin(distance_squared, label_distance_squared);
+    }
+
+    if (distance_squared > tolerance_squared) {
+      continue;
+    }
+
+    // Prefer the active PI line when distances are equal.
+    const bool equal_distance = std::abs(distance_squared - best_distance_squared) < 1e-6;
+
+    if (best_index < 0 || distance_squared < best_distance_squared - 1e-6 || (equal_distance && index == active_index)) {
+      best_index = index;
+      best_distance_squared = distance_squared;
+    }
+  }
+
+  return best_index;
+}
+
+void RadarCanvas::RenderParallelIndexLabels(const std::vector<ParallelIndexLabel> &labels) {
+  if (labels.empty()) {
+    return;
+  }
+
+  // Preserve the OpenGL state used by the other radar layers.
+  glPushAttrib(GL_CURRENT_BIT | GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_TEXTURE_BIT | GL_DEPTH_BUFFER_BIT | GL_LINE_BIT);
+
+  glMatrixMode(GL_MODELVIEW);
+  glPushMatrix();
+
+  // Label coordinates already include the Off Center translation.
+  glLoadIdentity();
+
+  // Render the labels above the radar returns.
+  glDisable(GL_DEPTH_TEST);
+  glDisable(GL_LIGHTING);
+  glDisable(GL_ALPHA_TEST);
+
+  glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+
+  // Render all PI labels.
+  for (const auto &label : labels) {
+    glColor3ub(label.red, label.green, label.blue);
+
+    m_FontNormal.RenderString(label.text, label.x, label.y);
+  }
+
+  // Render the active PI marker above the labels.
+  for (const auto &label : labels) {
+    if (!label.active) {
+      continue;
+    }
+
+    // Use the existing label margin for the marker.
+    const double padding = GetScaledSize(1);
+
+    const double left = label.x - padding;
+    const double top = label.y - padding;
+
+    const double right = label.x + label.width + GetScaledSize(3);
+    const double bottom = label.y + label.height + padding;
+
+    // Draw an untextured rectangle using the PI colour.
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_LINE_STIPPLE);
+
+    glColor3ub(label.red, label.green, label.blue);
+    glLineWidth(1.0f);
+
+    glBegin(GL_LINE_LOOP);
+
+    glVertex2d(left, top);
+    glVertex2d(right, top);
+    glVertex2d(right, bottom);
+    glVertex2d(left, bottom);
+
+    glEnd();
+  }
+
+  // Restore the original OpenGL state.
+  glPopMatrix();
+  glPopAttrib();
+}
+
 static void ResetGLViewPort(const wxSize &size) {
   glViewport(0, 0, size.GetWidth(), size.GetHeight());
   glMatrixMode(GL_PROJECTION);  // Next two operations on the project matrix stack
@@ -539,7 +984,13 @@ static void ResetGLViewPort(const wxSize &size) {
 }
 
 void RadarCanvas::Render(wxPaintEvent &evt) {
+  // Cancel an invalid PI drag even when the mouse is stationary.
+  CancelInvalidParallelIndexMouseDrag();
+  // Invalidate the previous Parallel Index screen geometry.
+  m_parallel_index_hit_areas.clear();
+
   if (!IsShown() || !m_pi->IsInitialized()) {
+    SetParallelIndexMouseCursor(wxCURSOR_NONE);
     return;
   }
 
@@ -548,6 +999,7 @@ void RadarCanvas::Render(wxPaintEvent &evt) {
                     // outside the paint event
 
   if (!m_pi->IsOpenGLEnabled()) {
+    SetParallelIndexMouseCursor(wxCURSOR_NONE);
     return;
   }
   LOG_VERBOSE(wxT("%s render OpenGL canvas %d by %d "), m_ri->m_name.c_str(), clientSize.GetWidth(), clientSize.GetHeight());
@@ -683,10 +1135,14 @@ void RadarCanvas::Render(wxPaintEvent &evt) {
     glPopMatrix();
   }
 
-  // LAYER 3 - EBL & VRM
+  // LAYER 3 - EBL, VRM & PARALLEL INDEX
 
   ResetGLViewPort(clientSize);
   Render_EBL_VRM(clientSize, radar_radius);
+
+  std::vector<ParallelIndexLabel> parallel_index_labels;
+
+  RenderParallelIndex(clientSize, radar_radius, parallel_index_labels);
 
   // LAYER 4 - RADAR RETURNS
   glViewport(0, 0, clientSize.GetWidth(), clientSize.GetHeight());
@@ -703,6 +1159,7 @@ void RadarCanvas::Render(wxPaintEvent &evt) {
 
   // LAYER 5 - TEXTS & CURSOR
   ResetGLViewPort(clientSize);
+  RenderParallelIndexLabels(parallel_index_labels);
   RenderTexts(clientSize);
   glPushMatrix();
 
@@ -734,19 +1191,72 @@ void RadarCanvas::Render(wxPaintEvent &evt) {
   } else {
     SetCurrent(*m_zero_context);  // Make sure OpenCPN -at least- doesn't overwrite our context info
   }
+  // Recheck the drag after display geometry updates.
+  CancelInvalidParallelIndexMouseDrag();
+
+  // Update hover feedback using the newly rendered PI geometry.
+  UpdateParallelIndexMouseCursor();
 }
 
 void RadarCanvas::OnMouseMotion(wxMouseEvent &event) {
+  // Handle an ongoing PI mouse gesture.
+  if (m_pi_mouse_gesture) {
+    if (event.LeftIsDown()) {
+      UpdateParallelIndexMouseDrag(event.GetPosition());
+    } else {
+      FinishParallelIndexMouseGesture(true);
+    }
+
+    UpdateParallelIndexMouseCursor();
+
+    return;
+  }
+
+  // Ignore remaining mouse movement after cancellation.
+  if (m_pi_ignore_mouse_up && event.LeftIsDown()) {
+    return;
+  }
+
+  // Preserve ordinary radar image movement.
   int x, y;
+
   if (event.Dragging()) {
     event.GetPosition(&x, &y);
     m_ri->m_drag.x = (x - m_mouse_down.x);
     m_ri->m_drag.y = (y - m_mouse_down.y);
   }
+
+  UpdateParallelIndexMouseCursor();
+
   event.Skip();
 }
 
 void RadarCanvas::OnMouseClickUp(wxMouseEvent &event) {
+  // Complete a PI mouse gesture without placing a radar cursor.
+  if (m_pi_mouse_gesture) {
+    // Include the final mouse position in the adjustment.
+    UpdateParallelIndexMouseDrag(event.GetPosition());
+
+    // The update may have cancelled the gesture.
+    if (m_pi_mouse_gesture) {
+      FinishParallelIndexMouseGesture(false);
+    }
+
+    m_pi_ignore_mouse_up = false;
+
+    UpdateParallelIndexMouseCursor();
+
+    return;
+  }
+
+  // Ignore the remaining button-up after cancellation.
+  if (m_pi_ignore_mouse_up) {
+    m_pi_ignore_mouse_up = false;
+
+    UpdateParallelIndexMouseCursor();
+
+    return;
+  }
   int x, y, w, h;
   event.GetPosition(&x, &y);
   if (abs(x - m_mouse_down.x) > 10 || abs(y - m_mouse_down.y) > 10) {
@@ -857,14 +1367,701 @@ void RadarCanvas::AcquireTargetAtMousePosition() {
 }
 
 void RadarCanvas::OnKeyEvent(wxKeyEvent &event) {
+  // Escape cancels an ongoing PI mouse gesture.
+  if (m_pi_mouse_gesture) {
+    if (event.GetEventType() == wxEVT_KEY_DOWN && event.GetKeyCode() == WXK_ESCAPE) {
+      FinishParallelIndexMouseGesture(true);
+    }
+
+    // Prevent conflicting keyboard actions during a drag.
+    return;
+  }
+
+  // Update the cursor when modifier keys are pressed or released.
+  UpdateParallelIndexMouseCursor();
+
+  // Preserve the existing keyboard shortcuts.
   if (!m_pi->KeyboardEventHook(event)) {
     event.Skip();
   }
 }
 
+bool RadarCanvas::IsRadarControlAtPixel(const wxPoint &position) {
+  if (!m_ri) {
+    return false;
+  }
+
+  int w, h;
+  GetClientSize(&w, &h);
+
+  if (position.x < 0 || position.x >= w || position.y < 0 || position.y >= h) {
+    return false;
+  }
+
+  // Preserve the existing radar menu button.
+  if (position.x >= w - m_menu_size.x && position.y < m_menu_size.y) {
+    return true;
+  }
+
+  // Use the same centre as the existing mouse handling.
+  int center_x = w / 2;
+
+  center_x += m_ri->m_off_center.x + m_ri->m_drag.x;
+
+  // Preserve the existing range adjustment buttons.
+  if (position.x >= center_x - m_zoom_size.x / 2 && position.x <= center_x + m_zoom_size.x / 2 &&
+      position.y > h - m_zoom_size.y + MENU_ROUNDING) {
+    return true;
+  }
+
+  return false;
+}
+
+void RadarCanvas::BeginParallelIndexMouseDrag(int index, const wxPoint &position, bool bearingMode) {
+  m_pi_mouse_drag = ParallelIndexMouseDrag{};
+
+  if (!m_ri || index < 0 || index >= RadarInfo::PI_LINE_COUNT) {
+    return;
+  }
+
+  const double radius = m_ri->m_radar_radius;
+
+  if (m_pi_hit_range <= 0 || !std::isfinite(radius) || radius <= 0.0) {
+    return;
+  }
+
+  // Use the geometry of the line that was actually rendered.
+  for (const auto &hit : m_parallel_index_hit_areas) {
+    if (hit.index != index) {
+      continue;
+    }
+
+    const double dx = hit.x2 - hit.x1;
+    const double dy = hit.y2 - hit.y1;
+
+    const double length = std::hypot(dx, dy);
+
+    if (!std::isfinite(length) || length <= 1e-9) {
+      return;
+    }
+
+    const auto &line = m_ri->m_parallel_index_lines[index];
+
+    auto &drag = m_pi_mouse_drag;
+
+    drag.index = index;
+    drag.bearing_mode = bearingMode;
+    drag.start_position = position;
+
+    // Save the display configuration at the start of the drag.
+    drag.client_size = m_pi_hit_size;
+    drag.display_range = m_pi_hit_range;
+    drag.orientation = m_pi_hit_orientation;
+    drag.reference = m_pi_hit_reference;
+
+    drag.zoom = m_pi_hit_zoom;
+    drag.shift_x = m_pi_hit_shift_x;
+    drag.shift_y = m_pi_hit_shift_y;
+
+    // Save the original PI values.
+    drag.start_bearing = line.bearing;
+    drag.last_bearing = line.bearing;
+
+    drag.start_offset = line.offset_nm;
+    drag.last_offset = line.offset_nm;
+
+    // Right-hand perpendicular unit vector.
+    drag.normal_x = -dy / length;
+    drag.normal_y = dx / length;
+
+    // Convert physical screen pixels to nautical miles.
+    drag.nm_per_pixel = static_cast<double>(drag.display_range) / (1852.0 * radius);
+
+    if (!std::isfinite(drag.nm_per_pixel) || drag.nm_per_pixel <= 0.0) {
+      m_pi_mouse_drag = ParallelIndexMouseDrag{};
+      return;
+    }
+
+    if (bearingMode) {
+      // The rotation centre is the displayed own ship position.
+      drag.center_x = drag.client_size.GetWidth() / 2.0 + drag.shift_x;
+
+      drag.center_y = drag.client_size.GetHeight() / 2.0 + drag.shift_y;
+
+      // Save the initial mouse vector relative to own ship.
+      drag.start_x = GetScaledSize(position.x) - drag.center_x;
+
+      drag.start_y = GetScaledSize(position.y) - drag.center_y;
+
+      drag.previous_x = drag.start_x;
+      drag.previous_y = drag.start_y;
+
+      // Prevent unstable bearing adjustment near own ship.
+      drag.minimum_radius = GetScaledSize(10);
+
+      if (std::hypot(drag.start_x, drag.start_y) < drag.minimum_radius) {
+        m_pi_mouse_drag = ParallelIndexMouseDrag{};
+        return;
+      }
+    }
+
+    drag.enabled = true;
+
+    return;
+  }
+}
+
+bool RadarCanvas::IsParallelIndexMouseDragValid() {
+  const auto &drag = m_pi_mouse_drag;
+
+  if (!drag.enabled || !m_ri || !m_pi || drag.index < 0 || drag.index >= RadarInfo::PI_LINE_COUNT) {
+    return false;
+  }
+
+  // Verify that the original display configuration is valid.
+  if (!IsShownOnScreen() || !m_pi->IsInitialized() || !m_pi->IsOpenGLEnabled() || m_ri->m_state.GetValue() != RADAR_TRANSMIT ||
+      GetScaledSize(GetClientSize()) != drag.client_size || m_ri->GetDisplayRange() != drag.display_range ||
+      m_ri->GetOrientation() != drag.orientation || static_cast<int>(m_ri->m_parallel_index_reference) != drag.reference ||
+      m_ri->m_panel_zoom != drag.zoom || m_ri->m_off_center.x + m_ri->m_drag.x != drag.shift_x ||
+      m_ri->m_off_center.y + m_ri->m_drag.y != drag.shift_y) {
+    return false;
+  }
+
+  const auto &line = m_ri->m_parallel_index_lines[drag.index];
+
+  // Detect hidden lines or external modifications.
+  if (!line.visible || line.bearing != drag.last_bearing || line.offset_nm != drag.last_offset ||
+      m_ri->GetActiveParallelIndex() != drag.index) {
+    return false;
+  }
+
+  // Verify that the bearing can still be displayed.
+  double display_bearing = 0.0;
+
+  return m_ri->GetParallelIndexDisplayBearing(drag.index, display_bearing);
+}
+
+void RadarCanvas::CancelInvalidParallelIndexMouseDrag() {
+  if (m_pi_mouse_gesture && m_pi_mouse_drag.enabled && !IsParallelIndexMouseDragValid()) {
+    wxLogMessage(
+        wxT("RADAR_PI: PI mouse drag cancelled: "
+            "display or model changed"));
+
+    FinishParallelIndexMouseGesture(true);
+  }
+}
+
+void RadarCanvas::UpdateParallelIndexMouseDrag(const wxPoint &position) {
+    auto &drag = m_pi_mouse_drag;
+
+    if (!drag.enabled) {
+      return;
+    }
+
+    if (!IsParallelIndexMouseDragValid()) {
+      FinishParallelIndexMouseGesture(true);
+      return;
+    }
+
+  // Calculate mouse movement in logical window coordinates.
+  const double logical_dx = static_cast<double>(position.x) - drag.start_position.x;
+
+  const double logical_dy = static_cast<double>(position.y) - drag.start_position.y;
+
+  // Distinguish an ordinary click from a deliberate drag.
+  if (!drag.moved) {
+    if (std::hypot(logical_dx, logical_dy) < 3.0) {
+      return;
+    }
+
+    drag.moved = true;
+  }
+
+  if (drag.bearing_mode) {
+    // Calculate the current mouse vector relative to own ship.
+    const double current_x = GetScaledSize(position.x) - drag.center_x;
+
+    const double current_y = GetScaledSize(position.y) - drag.center_y;
+
+    // Cancel rotation near own ship, where the angle is unstable.
+    if (std::hypot(current_x, current_y) < drag.minimum_radius) {
+      FinishParallelIndexMouseGesture(true);
+      return;
+    }
+
+    // Also detect movement across the rotation centre between
+    // two consecutive mouse events.
+    const double segment_x = current_x - drag.previous_x;
+
+    const double segment_y = current_y - drag.previous_y;
+
+    const double segment_length_squared = segment_x * segment_x + segment_y * segment_y;
+
+    if (segment_length_squared > 1e-9) {
+      const double projection = -(drag.previous_x * segment_x + drag.previous_y * segment_y) / segment_length_squared;
+
+      const double t = std::fmax(0.0, std::fmin(1.0, projection));
+
+      const double closest_x = drag.previous_x + t * segment_x;
+
+      const double closest_y = drag.previous_y + t * segment_y;
+
+      if (std::hypot(closest_x, closest_y) < drag.minimum_radius) {
+        FinishParallelIndexMouseGesture(true);
+        return;
+      }
+    }
+
+    drag.previous_x = current_x;
+    drag.previous_y = current_y;
+
+    // Calculate the signed angular change from the original
+    // mouse vector. Positive rotation is clockwise on screen.
+    const double cross = drag.start_x * current_y - drag.start_y * current_x;
+
+    const double dot = drag.start_x * current_x + drag.start_y * current_y;
+
+    const double angle_change = rad2deg(std::atan2(cross, dot));
+
+    // Quantize the bearing adjustment to 0.1 degrees.
+    const double rounded_change = std::round(angle_change * 10.0) / 10.0;
+
+    double new_bearing = drag.start_bearing;
+
+    if (rounded_change != 0.0) {
+      new_bearing = std::round((drag.start_bearing + rounded_change) * 10.0) / 10.0;
+
+      // Normalize the bearing to the interval [0, 360).
+      new_bearing = std::fmod(new_bearing, 360.0);
+
+      if (new_bearing < 0.0) {
+        new_bearing += 360.0;
+      }
+    }
+
+    if (!std::isfinite(new_bearing)) {
+      FinishParallelIndexMouseGesture(true);
+      return;
+    }
+
+    if (new_bearing == drag.last_bearing) {
+      return;
+    }
+
+    // Adjust bearing only, preserving the signed PI offset.
+    if (!m_ri->SetParallelIndexBearing(drag.index, new_bearing)) {
+      FinishParallelIndexMouseGesture(true);
+      return;
+    }
+
+    drag.last_bearing = m_ri->m_parallel_index_lines[drag.index].bearing;
+
+  } else {
+    // Convert the mouse movement to OpenGL screen coordinates.
+    const double dx = static_cast<double>(GetScaledSize(position.x)) - GetScaledSize(drag.start_position.x);
+
+    const double dy = static_cast<double>(GetScaledSize(position.y)) - GetScaledSize(drag.start_position.y);
+
+    // Project the mouse movement onto the right-hand normal.
+    const double perpendicular_pixels = dx * drag.normal_x + dy * drag.normal_y;
+
+    const double offset_change = perpendicular_pixels * drag.nm_per_pixel;
+
+    // Quantize the adjustment to 0.01 NM.
+    const double rounded_change = std::round(offset_change * 100.0) / 100.0;
+
+    double new_offset = drag.start_offset;
+
+    if (rounded_change != 0.0) {
+      new_offset = std::round((drag.start_offset + rounded_change) * 100.0) / 100.0;
+    }
+
+    if (!std::isfinite(new_offset)) {
+      FinishParallelIndexMouseGesture(true);
+      return;
+    }
+
+    if (new_offset == drag.last_offset) {
+      return;
+    }
+
+    // Adjust offset only, preserving the PI bearing.
+    if (!m_ri->SetParallelIndexOffset(drag.index, new_offset)) {
+      FinishParallelIndexMouseGesture(true);
+      return;
+    }
+
+    drag.last_offset = m_ri->m_parallel_index_lines[drag.index].offset_nm;
+  }
+
+  // Update an existing visible control panel.
+  if (m_ri->m_control_dialog && m_ri->m_control_dialog->IsShown()) {
+    m_ri->m_control_dialog->UpdateControlValues(false);
+  }
+
+  // Redraw the PI line and its label.
+  Refresh(false);
+}
+
+void RadarCanvas::FinishParallelIndexMouseGesture(bool cancel, bool updateDisplay) {
+  if (!m_pi_mouse_gesture) {
+    return;
+  }
+
+  // Save the drag state before clearing the gesture.
+  const auto drag = m_pi_mouse_drag;
+
+  const bool release_capture = HasCapture();
+
+  m_pi_mouse_gesture = false;
+  m_pi_ignore_mouse_up = cancel;
+
+  m_pi_mouse_drag = ParallelIndexMouseDrag{};
+
+  if (release_capture) {
+    ReleaseMouse();
+  }
+
+  if (drag.enabled && m_ri && drag.index >= 0 && drag.index < RadarInfo::PI_LINE_COUNT) {
+    const auto &line = m_ri->m_parallel_index_lines[drag.index];
+
+    const int radarNumber = static_cast<int>(m_ri->m_radar) + 1;
+
+    if (drag.bearing_mode) {
+      if (cancel) {
+        // Restore only the bearing belonging to this drag.
+        // Never restore a numeric bearing in another reference.
+        if (line.bearing == drag.last_bearing && static_cast<int>(m_ri->m_parallel_index_reference) == drag.reference) {
+          if (line.bearing != drag.start_bearing) {
+            m_ri->SetParallelIndexBearing(drag.index, drag.start_bearing);
+          }
+
+          wxLogMessage(wxT("RADAR_PI: Radar %d PI%d bearing mouse "
+                           "drag cancelled: bearing=%.1f"),
+                       radarNumber, drag.index + 1, m_ri->m_parallel_index_lines[drag.index].bearing);
+
+        } else {
+          wxLogMessage(wxT("RADAR_PI: Radar %d PI%d bearing mouse "
+                           "drag cancelled: external bearing or "
+                           "reference retained"),
+                       radarNumber, drag.index + 1);
+        }
+
+      } else if (line.bearing != drag.start_bearing) {
+        wxLogMessage(wxT("RADAR_PI: Radar %d PI%d bearing mouse drag: "
+                         "from=%.1f to=%.1f"),
+                     radarNumber, drag.index + 1, drag.start_bearing, line.bearing);
+      }
+
+    } else {
+      if (cancel) {
+        // Only restore values belonging to this drag.
+        // Preserve any offset modified by another action.
+        if (line.offset_nm == drag.last_offset) {
+          if (line.offset_nm != drag.start_offset) {
+            m_ri->SetParallelIndexOffset(drag.index, drag.start_offset);
+          }
+
+          wxLogMessage(wxT("RADAR_PI: Radar %d PI%d offset mouse drag "
+                           "cancelled: offset=%+.2f NM"),
+                       radarNumber, drag.index + 1, m_ri->m_parallel_index_lines[drag.index].offset_nm);
+
+        } else {
+          wxLogMessage(wxT("RADAR_PI: Radar %d PI%d offset mouse drag "
+                           "cancelled: external offset retained"),
+                       radarNumber, drag.index + 1);
+        }
+
+      } else if (line.offset_nm != drag.start_offset) {
+        wxLogMessage(wxT("RADAR_PI: Radar %d PI%d offset mouse drag: "
+                         "from=%+.2f NM to=%+.2f NM"),
+                     radarNumber, drag.index + 1, drag.start_offset, line.offset_nm);
+      }
+    }
+  }
+
+  if (updateDisplay && m_ri) {
+    if (m_ri->m_control_dialog && m_ri->m_control_dialog->IsShown()) {
+      m_ri->m_control_dialog->UpdateControlValues(false);
+    }
+
+    UpdateParallelIndexMouseCursor();
+
+    Refresh(false);
+  }
+}
+
+void RadarCanvas::SetParallelIndexMouseCursor(wxStockCursor cursorKind) {
+  // Avoid repeatedly setting the same cursor.
+  if (cursorKind == m_pi_cursor_kind) {
+    return;
+  }
+
+  // Restore the original radar cursor.
+  if (cursorKind == wxCURSOR_NONE) {
+    SetCursor(m_pi_saved_cursor);
+
+    m_pi_saved_cursor = wxNullCursor;
+    m_pi_cursor_kind = wxCURSOR_NONE;
+
+    return;
+  }
+
+  // Preserve the original cursor when entering PI interaction.
+  if (m_pi_cursor_kind == wxCURSOR_NONE) {
+    m_pi_saved_cursor = GetCursor();
+  }
+
+  SetCursor(wxCursor(cursorKind));
+
+  m_pi_cursor_kind = cursorKind;
+}
+
+void RadarCanvas::UpdateParallelIndexMouseCursor() {
+    // Suppress PI hover until the cancelled mouse button is released.
+    // Keep the flag until the pending mouse-up or the next mouse-down.
+    if (m_pi_ignore_mouse_up && wxGetMouseState().LeftIsDown()) {
+      SetParallelIndexMouseCursor(wxCURSOR_NONE);
+      return;
+    }
+
+  // Keep the selected interaction mode during an active gesture.
+  if (m_pi_mouse_gesture) {
+    if (!m_pi_mouse_drag.enabled) {
+      SetParallelIndexMouseCursor(wxCURSOR_HAND);
+
+    } else if (m_pi_mouse_drag.bearing_mode) {
+      SetParallelIndexMouseCursor(wxCURSOR_CROSS);
+
+    } else {
+      SetParallelIndexMouseCursor(wxCURSOR_SIZING);
+    }
+
+    return;
+  }
+
+  // Only indicate PI interaction on an operational radar canvas.
+  if (!m_ri || !m_pi || !IsShownOnScreen() || !m_pi->IsInitialized() || !m_pi->IsOpenGLEnabled() ||
+      m_ri->m_state.GetValue() != RADAR_TRANSMIT) {
+    SetParallelIndexMouseCursor(wxCURSOR_NONE);
+    return;
+  }
+
+  // Check whether the mouse pointer is over this radar canvas.
+  wxPoint mouseScreenPosition;
+
+  if (wxFindWindowAtPointer(mouseScreenPosition) != this) {
+    SetParallelIndexMouseCursor(wxCURSOR_NONE);
+    return;
+  }
+
+  const wxMouseState mouseState = wxGetMouseState();
+
+  // Preserve ordinary mouse dragging and other mouse actions.
+  if (mouseState.LeftIsDown() || mouseState.MiddleIsDown() || mouseState.RightIsDown()) {
+    SetParallelIndexMouseCursor(wxCURSOR_NONE);
+    return;
+  }
+
+  const int modifiers = mouseState.GetModifiers();
+
+  // Only Ctrl and Ctrl+Shift enable PI interaction.
+  if (modifiers != wxMOD_CONTROL && modifiers != (wxMOD_CONTROL | wxMOD_SHIFT)) {
+    SetParallelIndexMouseCursor(wxCURSOR_NONE);
+    return;
+  }
+
+  const wxPoint position = ScreenToClient(mouseScreenPosition);
+
+  // Give existing radar controls priority.
+  if (IsRadarControlAtPixel(position)) {
+    SetParallelIndexMouseCursor(wxCURSOR_NONE);
+    return;
+  }
+
+  // Only indicate interaction with a visible PI line or label.
+  const int index = FindParallelIndexAtPixel(position);
+
+  if (index < 0 || index >= RadarInfo::PI_LINE_COUNT) {
+    SetParallelIndexMouseCursor(wxCURSOR_NONE);
+    return;
+  }
+
+  if (modifiers == wxMOD_CONTROL) {
+    // Offset adjustment.
+    SetParallelIndexMouseCursor(wxCURSOR_SIZING);
+
+  } else {
+    // Use the same rotation centre as the drag calculation.
+    const double center_x = m_pi_hit_size.GetWidth() / 2.0 + m_pi_hit_shift_x;
+
+    const double center_y = m_pi_hit_size.GetHeight() / 2.0 + m_pi_hit_shift_y;
+
+    const double dx = GetScaledSize(position.x) - center_x;
+
+    const double dy = GetScaledSize(position.y) - center_y;
+
+    const double minimum_radius = GetScaledSize(10);
+
+    if (std::hypot(dx, dy) < minimum_radius) {
+      // Selection only, inside the rotation protection zone.
+      SetParallelIndexMouseCursor(wxCURSOR_HAND);
+
+    } else {
+      // Bearing adjustment.
+      SetParallelIndexMouseCursor(wxCURSOR_CROSS);
+    }
+  }
+}
+
+bool RadarCanvas::TryBeginParallelIndexMouseSelection(wxMouseEvent &event) {
+  if (!m_ri || !m_pi) {
+    return false;
+  }
+
+  const int modifiers = event.GetModifiers();
+
+  // Only Ctrl and Ctrl+Shift initiate PI interaction.
+  if (modifiers != wxMOD_CONTROL && modifiers != (wxMOD_CONTROL | wxMOD_SHIFT)) {
+    return false;
+  }
+
+  const wxPoint position = event.GetPosition();
+
+  // Give existing radar controls priority.
+  if (IsRadarControlAtPixel(position)) {
+    return false;
+  }
+
+  // Do not interfere with another mouse capture.
+  if (wxWindow::GetCapture() != nullptr) {
+    return false;
+  }
+
+  // Identify the PI line under the mouse pointer.
+  const int index = FindParallelIndexAtPixel(position);
+
+  if (index < 0 || index >= RadarInfo::PI_LINE_COUNT) {
+    return false;
+  }
+
+  // Select the PI line using the existing data model.
+  if (!m_ri->SetActiveParallelIndex(index)) {
+    return false;
+  }
+
+  SetFocus();
+
+  // Reserve the complete mouse gesture for PI interaction.
+  m_pi_mouse_gesture = true;
+  m_pi_ignore_mouse_up = false;
+
+  // Ctrl adjusts offset.
+  // Ctrl+Shift adjusts bearing.
+  const bool bearingMode = modifiers == (wxMOD_CONTROL | wxMOD_SHIFT);
+
+  BeginParallelIndexMouseDrag(index, position, bearingMode);
+
+  CaptureMouse();
+  UpdateParallelIndexMouseCursor();
+
+  // Update an existing visible control panel.
+  if (m_ri->m_control_dialog && m_ri->m_control_dialog->IsShown()) {
+    m_ri->m_control_dialog->UpdateControlValues(false);
+  }
+
+  // Request a redraw of the active PI marker.
+  Refresh(false);
+
+  wxLogMessage(wxT("RADAR_PI: Radar %d PI mouse selection: "
+                   "PI%d active"),
+               static_cast<int>(m_ri->m_radar) + 1, index + 1);
+
+  return true;
+}
+
 void RadarCanvas::OnMouseClickDown(wxMouseEvent &event) {
   SetFocus();
+
+  // Ignore a new button-down during an active PI gesture.
+  if (m_pi_mouse_gesture) {
+    return;
+  }
+
+  // A new button-down starts a new mouse gesture.
+  m_pi_ignore_mouse_up = false;
+
   event.GetPosition(&m_mouse_down.x, &m_mouse_down.y);
+
+  // Handle PI selection before ordinary mouse handling.
+  if (TryBeginParallelIndexMouseSelection(event)) {
+    return;
+  }
+
+  // Preserve the existing mouse handling.
+  UpdateParallelIndexMouseCursor();
+  event.Skip();
+}
+
+void RadarCanvas::OnMouseDoubleClick(wxMouseEvent &event) {
+  if (m_pi_mouse_gesture) {
+    return;
+  }
+
+  m_pi_ignore_mouse_up = false;
+
+  // Handle modified double-clicks in the same way as PI clicks.
+  if (TryBeginParallelIndexMouseSelection(event)) {
+    return;
+  }
+
+  // Preserve ordinary double-click handling.
+  event.Skip();
+}
+
+void RadarCanvas::OnMouseCaptureLost(wxMouseCaptureLostEvent &event) {
+  if (m_pi_mouse_gesture) {
+    // Restore the original PI value after losing capture.
+    FinishParallelIndexMouseGesture(true);
+
+    wxLogMessage(wxT("RADAR_PI: PI mouse capture lost"));
+
+    return;
+  }
+
+  event.Skip();
+}
+
+void RadarCanvas::OnParallelIndexMouseLeave(wxMouseEvent & event) {
+  // Keep the interaction cursor while the mouse is captured.
+  if (!m_pi_mouse_gesture) {
+    SetParallelIndexMouseCursor(wxCURSOR_NONE);
+  }
+
+  event.Skip();
+}
+
+void RadarCanvas::OnParallelIndexFocusLost(wxFocusEvent & event) {
+  // Do not retain an unfinished drag after losing focus.
+  if (m_pi_mouse_gesture) {
+    FinishParallelIndexMouseGesture(true);
+  }
+
+  SetParallelIndexMouseCursor(wxCURSOR_NONE);
+
+  event.Skip();
+}
+
+void RadarCanvas::OnParallelIndexWindowShow(wxShowEvent & event) {
+  // Cancel an unfinished drag when the radar canvas is hidden.
+  if (!event.IsShown()) {
+    if (m_pi_mouse_gesture) {
+      FinishParallelIndexMouseGesture(true, false);
+    }
+
+    SetParallelIndexMouseCursor(wxCURSOR_NONE);
+  }
+
   event.Skip();
 }
 
@@ -873,6 +2070,10 @@ void RadarCanvas::OnMouseClickDown(wxMouseEvent &event) {
 #define ZOOM_SENSITIVITY 0   // Increase to make less sensitive
 
 void RadarCanvas::OnMouseWheel(wxMouseEvent &event) {
+  // Preserve the display scale during PI interaction.
+  if (m_pi_mouse_gesture) {
+    return;
+  }
   // int delta = event.GetWheelDelta();
   int rotation = event.GetWheelRotation();
 

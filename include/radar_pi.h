@@ -625,6 +625,8 @@ public:
   RadarLocationInfo& GetRadarLocationInfo(size_t r);
 
   void SetRadarHeading(double heading = nan(""), bool isTrue = false);
+  bool GetParallelIndexHeading(double& heading);
+  bool GetParallelIndexCOG(double& cog);
   double GetHeadingTrue() {
     wxCriticalSectionLocker lock(m_exclusive);
     return m_hdt;
@@ -803,6 +805,7 @@ public:
   double m_COGAvg;       // Average COG over m_COGTable
   double m_cog;          // Value of m_COGAvg at rotation time
   time_t m_cog_timeout;  // When m_cog will be set again
+  time_t m_parallel_index_cog_valid_until = 0;
   double m_vp_rotation;  // Last seen vp->rotation
 
   // Keep last state of ContextMenu state sent, to avoid redraws

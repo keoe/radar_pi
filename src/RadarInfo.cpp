@@ -59,10 +59,21 @@ bool g_first_render = true;
 RadarInfo::RadarInfo(radar_pi *pi, int radar) {
   m_pi = pi;
   m_radar = radar;
+  // Default colours for the four parallel index lines.
+  SetParallelIndexColor(0, 255, 255, 255);  // PI 1: White
+  SetParallelIndexColor(1, 255, 102, 255);  // PI 2: Magenta
+  SetParallelIndexColor(2, 102, 136, 255);  // PI 3: Blue
+  SetParallelIndexColor(3, 255, 255, 0);    // PI 4: Yellow
+  // Default signed offsets in nautical miles.
+  SetParallelIndexOffset(0, -0.50);  // PI 1
+  SetParallelIndexOffset(1, -0.25);  // PI 2
+  SetParallelIndexOffset(2, 0.25);   // PI 3
+  SetParallelIndexOffset(3, 0.50);   // PI 4
   m_range.UpdateState(RCS_AUTO_1);
   m_timed_run.Update(1, RCS_MANUAL);
   m_timed_idle.Update(1, RCS_OFF);
   m_course_index = 0;
+  m_course = 0.0;
   m_old_range = 0;
   m_dir_lat = 0;
   m_dir_lon = 0;
@@ -108,6 +119,7 @@ RadarInfo::RadarInfo(radar_pi *pi, int radar) {
       m_vrm[b] = NAN;
     }
   }
+
   m_control = 0;
   m_receive = 0;
   m_draw_panel.draw = 0;
@@ -1190,6 +1202,39 @@ wxString RadarInfo::GetCanvasTextBottomLeft() {
         s << wxString::Format(wxT("VRM%d=%s EBL%d=%s"), b + 1, FormatDistance(m_vrm[b]), b + 1, FormatAngle(bearing));
       }
     }
+
+      // Add visible Parallel Index line information.
+    const wxChar *piReference = m_parallel_index_reference == ParallelIndexReference::True ? wxT("T") : wxT("R");
+
+    for (int index = 0; index < PI_LINE_COUNT; index++) {
+      const auto &line = m_parallel_index_lines[index];
+
+      // Skip hidden lines and invalid offsets.
+      if (!line.visible || !std::isfinite(line.offset_nm)) {
+        continue;
+      }
+
+      // Use the same bearing validity check as the PI renderer.
+      double screenBearing = 0.0;
+
+      if (!GetParallelIndexDisplayBearing(index, screenBearing)) {
+        continue;
+      }
+
+      // Display the stored bearing, not the screen-relative angle.
+      // Avoid displaying 360.0 degrees due to rounding.
+      const double displayBearing = line.bearing >= 359.95 ? 0.0 : line.bearing;
+
+      // Avoid displaying a negative zero.
+      const double displayOffset = line.offset_nm > -0.005 && line.offset_nm < 0.005 ? 0.0 : line.offset_nm;
+
+      if (s.length()) {
+        s << wxT("\n");
+      }
+
+      s << wxString::Format(wxT("PI%d=%05.1f\u00B0%s %+.2f NM"), index + 1, displayBearing, piReference, displayOffset);
+    }
+
     // Add in mouse cursor location
 
     if (!isnan(m_mouse_vrm)) {
@@ -1515,6 +1560,315 @@ bool RadarInfo::ToggleKeyboardBearingPair(int index) {
 
   return true;
 }
+
+bool RadarInfo::SetParallelIndexVisible(int index, bool visible) {
+  if (index < 0 || index >= PI_LINE_COUNT) {
+    return false;
+  }
+
+  m_parallel_index_lines[index].visible = visible;
+
+  return true;
+}
+
+bool RadarInfo::SetParallelIndexBearing(int index, double bearing) {
+  if (index < 0 || index >= PI_LINE_COUNT) {
+    return false;
+  }
+
+  if (!std::isfinite(bearing)) {
+    return false;
+  }
+
+  // Normalize bearing to 0 <= bearing < 360.
+  bearing = std::fmod(bearing, 360.0);
+
+  if (bearing < 0.0) {
+    bearing += 360.0;
+  }
+
+  if (bearing >= 360.0 || bearing == 0.0) {
+    bearing = 0.0;
+  }
+
+  m_parallel_index_lines[index].bearing = bearing;
+
+  return true;
+}
+
+bool RadarInfo::AdjustParallelIndexBearing(int index, double degrees) {
+  if (index < 0 || index >= PI_LINE_COUNT) {
+    return false;
+  }
+
+  return SetParallelIndexBearing(index, m_parallel_index_lines[index].bearing + degrees);
+}
+
+bool RadarInfo::SetParallelIndexOffset(int index, double offset_nm) {
+  if (index < 0 || index >= PI_LINE_COUNT) {
+    return false;
+  }
+
+  if (!std::isfinite(offset_nm)) {
+    return false;
+  }
+
+  // Avoid negative zero caused by floating-point rounding.
+  if (std::abs(offset_nm) < 1e-12) {
+    offset_nm = 0.0;
+  }
+
+  m_parallel_index_lines[index].offset_nm = offset_nm;
+
+  return true;
+}
+
+bool RadarInfo::AdjustParallelIndexOffset(int index, double adjustment_nm) {
+  if (index < 0 || index >= PI_LINE_COUNT) {
+    return false;
+  }
+
+  return SetParallelIndexOffset(index, m_parallel_index_lines[index].offset_nm + adjustment_nm);
+}
+
+bool RadarInfo::GetParallelIndexDisplayBearing(int index, double &display_bearing) {
+  // Validate the line index.
+  if (index < 0 || index >= PI_LINE_COUNT) {
+    return false;
+  }
+
+  const auto &line = m_parallel_index_lines[index];
+
+  if (!std::isfinite(line.bearing)) {
+    return false;
+  }
+
+  const bool relative = m_parallel_index_reference == ParallelIndexReference::Relative;
+
+  if (!relative && m_parallel_index_reference != ParallelIndexReference::True) {
+    return false;
+  }
+
+  const int orientation = GetOrientation();
+
+  // A relative bearing in unstabilized Head Up does not
+  // require a heading source.
+  if (orientation == ORIENTATION_HEAD_UP && relative) {
+    display_bearing = line.bearing;
+    return true;
+  }
+
+  // All other combinations require a valid true heading.
+  double heading = 0.0;
+
+  if (!m_pi->GetParallelIndexHeading(heading)) {
+    return false;
+  }
+
+  // Convert the stored bearing to a true bearing.
+  double true_bearing = line.bearing;
+
+  if (relative) {
+    true_bearing += heading;
+  }
+
+  // Determine the reference represented by the top
+  // of the radar display.
+  double display_reference = 0.0;
+
+  switch (orientation) {
+    case ORIENTATION_HEAD_UP:
+      display_reference = heading;
+      break;
+
+    case ORIENTATION_STABILIZED_UP: {
+      wxCriticalSectionLocker lock(m_exclusive);
+      display_reference = m_course;
+      break;
+    }
+
+    case ORIENTATION_NORTH_UP:
+      display_reference = 0.0;
+      break;
+
+    case ORIENTATION_COG_UP:
+      if (!m_pi->GetParallelIndexCOG(display_reference)) {
+        return false;
+      }
+      break;
+
+    default:
+      return false;
+  }
+
+  if (!std::isfinite(display_reference)) {
+    return false;
+  }
+
+  // Convert the true bearing to the display reference.
+  double result = std::fmod(true_bearing - display_reference, 360.0);
+
+  if (result < 0.0) {
+    result += 360.0;
+  }
+
+  display_bearing = result;
+
+  return true;
+}
+
+bool RadarInfo::SetParallelIndexColor(int index, int red, int green, int blue) {
+  // Validate the line index.
+  if (index < 0 || index >= PI_LINE_COUNT) {
+    return false;
+  }
+
+  // Validate the RGB components.
+  if (red < 0 || red > 255 || green < 0 || green > 255 || blue < 0 || blue > 255) {
+    return false;
+  }
+
+  auto &line = m_parallel_index_lines[index];
+
+  line.red = static_cast<unsigned char>(red);
+  line.green = static_cast<unsigned char>(green);
+  line.blue = static_cast<unsigned char>(blue);
+
+  return true;
+}
+
+bool RadarInfo::SetParallelIndexReference(ParallelIndexReference reference) {
+  // Validate the requested reference.
+  if (reference != ParallelIndexReference::True && reference != ParallelIndexReference::Relative) {
+    return false;
+  }
+
+  // Validate the current reference.
+  if (m_parallel_index_reference != ParallelIndexReference::True &&
+      m_parallel_index_reference != ParallelIndexReference::Relative) {
+    return false;
+  }
+
+  // No conversion is needed if the reference is unchanged.
+  if (reference == m_parallel_index_reference) {
+    return true;
+  }
+
+  // A valid heading is required to preserve the geometry.
+  double heading = 0.0;
+
+  if (!m_pi->GetParallelIndexHeading(heading)) {
+    return false;
+  }
+
+  // Convert all bearings using the same heading.
+  const double adjustment = reference == ParallelIndexReference::Relative ? -heading : heading;
+
+  double new_bearings[PI_LINE_COUNT];
+
+  // Calculate and validate every new bearing before
+  // changing any of the stored values.
+  for (int i = 0; i < PI_LINE_COUNT; i++) {
+    const double current_bearing = m_parallel_index_lines[i].bearing;
+
+    if (!std::isfinite(current_bearing)) {
+      return false;
+    }
+
+    double new_bearing = std::fmod(current_bearing + adjustment, 360.0);
+
+    if (new_bearing < 0.0) {
+      new_bearing += 360.0;
+    }
+
+    new_bearings[i] = new_bearing;
+  }
+
+  // Apply the converted bearings.
+  for (int i = 0; i < PI_LINE_COUNT; i++) {
+    m_parallel_index_lines[i].bearing = new_bearings[i];
+  }
+
+  // Apply the common reference.
+  m_parallel_index_reference = reference;
+
+  return true;
+}
+
+bool RadarInfo::SetParallelIndexRelativeWithoutHeading() {
+  // This fallback is only allowed when switching from True
+  // to Relative after explicit user confirmation.
+  if (!m_pi || m_parallel_index_reference != ParallelIndexReference::True) {
+    return false;
+  }
+
+  // If a valid heading is available, the normal reference
+  // conversion must be used instead.
+  double heading = 0.0;
+
+  if (m_pi->GetParallelIndexHeading(heading)) {
+    return false;
+  }
+
+  // Validate all stored bearings before changing the reference.
+  for (int i = 0; i < PI_LINE_COUNT; i++) {
+    if (!std::isfinite(m_parallel_index_lines[i].bearing)) {
+      return false;
+    }
+  }
+
+  // Hide all lines because their physical directions
+  // cannot be preserved without a valid heading.
+  SetAllParallelIndexVisible(false);
+
+  // Retain the numeric bearings without conversion.
+  m_parallel_index_reference = ParallelIndexReference::Relative;
+
+  return true;
+}
+
+bool RadarInfo::ToggleParallelIndexVisible(int index) {
+  // Validate the line index.
+  if (index < 0 || index >= PI_LINE_COUNT) {
+    return false;
+  }
+
+  return SetParallelIndexVisible(index, !m_parallel_index_lines[index].visible);
+}
+
+void RadarInfo::SetAllParallelIndexVisible(bool visible) {
+  for (int i = 0; i < PI_LINE_COUNT; i++) {
+    SetParallelIndexVisible(i, visible);
+  }
+}
+
+void RadarInfo::ToggleAllParallelIndexVisible() {
+  bool any_visible = false;
+
+  // Check whether at least one line is visible.
+  for (int i = 0; i < PI_LINE_COUNT; i++) {
+    if (m_parallel_index_lines[i].visible) {
+      any_visible = true;
+      break;
+    }
+  }
+
+  // Hide all visible lines, or show all if none are visible.
+  SetAllParallelIndexVisible(!any_visible);
+}
+
+bool RadarInfo::SetActiveParallelIndex(int index) {
+  // Validate the line index.
+  if (index < 0 || index >= PI_LINE_COUNT) {
+    return false;
+  }
+
+  m_active_parallel_index = index;
+
+  return true;
+}
+
+int RadarInfo::GetActiveParallelIndex() const { return m_active_parallel_index; }
 
 bool RadarInfo::AdjustKeyboardEBL(int index, int degrees) {
   // Validate the bearing line index.
