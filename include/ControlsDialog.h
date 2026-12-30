@@ -261,6 +261,7 @@ public:
     bool ApplyKeyboardControl(ControlType controlType, int steps, bool turnOff = false);
     bool ToggleRadarOverlay(int canvasIndex);
     bool ToggleTransmitState(bool resetMenuTimeout);
+    void CycleOrientation();
     wxString& GetRangeText();
     void SetTimedIdleIndex(int index);
     void UpdateGuardZoneState();

@@ -119,6 +119,14 @@ sweeping update increase the refresh rate. If your computer cannot keep
 up with the radar picture (high CPU or GPU load) or you are using a
 remote viewer such as VNC you can lower the refresh rate.
 
+Press Ctrl+Shift+V to cycle through the available radar picture
+orientations for Radar 1. The shortcut works with keyboard focus in
+either the chart or PPI window, in both Standby and Transmitting.
+With valid heading, it cycles through Stabilized Up, North Up and
+COG Up. In developer mode, Head Up is also included in the cycle.
+Without valid heading, the shortcut is ignored. The chart orientation
+is not affected.
+
 The target trails options will make radar targets linger on the screen,
 shown in a white-grey palette. Target trails are especially useful if
 your radar is having trouble with reliable target detection. It can also

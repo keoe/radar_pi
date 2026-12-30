@@ -1800,7 +1800,9 @@ bool ControlsDialog::ToggleTransmitState(bool resetMenuTimeout) {
 
 void ControlsDialog::OnClearTrailsButtonClick(wxCommandEvent& event) { m_ri->ClearTrails(); }
 
-void ControlsDialog::OnOrientationButtonClick(wxCommandEvent& event) {
+void ControlsDialog::OnOrientationButtonClick(wxCommandEvent& event) { CycleOrientation(); }
+
+void ControlsDialog::CycleOrientation() {
   int value = m_ri->m_orientation.GetValue() + 1;
 
   if (m_pi->GetHeadingSource() == HEADING_NONE) {

@@ -582,6 +582,8 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool isTransmitShortcut = key == 'X';
 
+  const bool isOrientationShortcut = key == 'V';
+
   const bool isBearingPairShortcut = key == 'W' || key == 'P';
 
   const bool isEBLAdjustmentShortcut = key == 'S' || key == 'F' || key == 'H' || key == 'K';
@@ -593,8 +595,8 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   const bool validModifiers = modifiers == (wxMOD_CONTROL | wxMOD_SHIFT) || ((isEBLAdjustmentShortcut || isVRMAdjustmentShortcut) && modifiers == wxMOD_CONTROL);
 
   if (!validModifiers || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut &&
-                          !isOverlayShortcut && !isControlPanelShortcut && !isTransmitShortcut && !isBearingPairShortcut &&
-                          !isEBLAdjustmentShortcut && !isVRMAdjustmentShortcut)) {
+                          !isOverlayShortcut && !isControlPanelShortcut && !isTransmitShortcut && !isOrientationShortcut &&
+                          !isBearingPairShortcut && !isEBLAdjustmentShortcut && !isVRMAdjustmentShortcut)) {
     return false;
   }
 
@@ -725,6 +727,27 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
     } else {
       wxLogMessage(wxT("RADAR_PI: Overlay shortcut ignored: overlay unavailable"));
     }
+
+    return true;
+  }
+
+  // Cycle the radar orientation using the same logic as the control panel.
+  if (isOrientationShortcut) {
+    if (GetHeadingSource() == HEADING_NONE) {
+      wxLogMessage(wxT("RADAR_PI: Orientation shortcut ignored: heading unavailable"));
+      return true;
+    }
+
+    if (!selectedRadar->EnsureControlDialog()) {
+      wxLogMessage(wxT("RADAR_PI: Orientation shortcut ignored: control unavailable"));
+      return true;
+    }
+
+    const int previousOrientation = selectedRadar->GetOrientation();
+
+    selectedRadar->m_control_dialog->CycleOrientation();
+
+    wxLogMessage(wxT("RADAR_PI: Radar 1 orientation shortcut: %d -> %d"), previousOrientation, selectedRadar->GetOrientation());
 
     return true;
   }

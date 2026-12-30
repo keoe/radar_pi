@@ -15,7 +15,7 @@ Sections can be: Added Changed Deprecated Removed Fixed Security.
 
 - Add keyboard shortcuts for radar range, gain, sea clutter,
   rain clutter, target acquisition, radar overlay, control panel
-  visibility and transmit/standby.
+  visibility, transmit/standby and radar orientation.
 
 - Add keyboard shortcuts to place and clear EBL/VRM pairs 1 and 2,
   including independent fine and coarse adjustments of bearing and
