@@ -31,6 +31,11 @@ Sections can be: Added Changed Deprecated Removed Fixed Security.
   interaction, including heading-loss handling and restoration
   of default settings on restart.
 
+- Add direct keyboard shortcuts using F13-F21 to adjust the
+  bearing, offset and visibility of each parallel index line
+  without prior selection, including support for external
+  rotary controllers.
+
 ### Fixed
 
 - Correct NaN validation when rendering EBL bearing lines.

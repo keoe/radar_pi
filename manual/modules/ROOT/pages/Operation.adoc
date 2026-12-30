@@ -229,6 +229,66 @@ Ctrl+F10 shows all lines if none is enabled; otherwise it hides all
 lines. Hidden lines can be selected and adjusted. PI settings can also
 be adjusted in Standby using the control menu or keyboard shortcuts.
 
+==== Direct PI keyboard shortcuts
+
+The extended function keys F13 through F21 provide direct access to
+each PI line without first selecting it. These shortcuts complement
+the active-line shortcuts and are particularly useful with external
+keypads and rotary controllers.
+
+[cols="2,1,1,1,2",options="header"]
+|===
+|Function |PI 1 |PI 2 |PI 3 |PI 4
+|Decrease offset by 0.01 NM |F13 |Shift+F13 |Ctrl+F13 |Ctrl+Shift+F13
+|Increase offset by 0.01 NM |F14 |Shift+F14 |Ctrl+F14 |Ctrl+Shift+F14
+|Decrease offset by 0.10 NM |F15 |Shift+F15 |Ctrl+F15 |Ctrl+Shift+F15
+|Increase offset by 0.10 NM |F16 |Shift+F16 |Ctrl+F16 |Ctrl+Shift+F16
+|Decrease bearing by 1° |F17 |Shift+F17 |Ctrl+F17 |Ctrl+Shift+F17
+|Increase bearing by 1° |F18 |Shift+F18 |Ctrl+F18 |Ctrl+Shift+F18
+|Decrease bearing by 10° |F19 |Shift+F19 |Ctrl+F19 |Ctrl+Shift+F19
+|Increase bearing by 10° |F20 |Shift+F20 |Ctrl+F20 |Ctrl+Shift+F20
+|Toggle visibility |F21 |Shift+F21 |Ctrl+F21 |Ctrl+Shift+F21
+|===
+
+Each direct shortcut performs the requested operation on the addressed
+PI line and makes it the active line. Adjusting the bearing or offset
+of a hidden line does not make it visible. Toggling visibility does
+not change its bearing or offset.
+
+The shortcuts operate on Radar 1 with keyboard focus in the chart
+or PPI window, in both Standby and Transmitting. Automatic key
+repetition is ignored. The existing active-line shortcuts remain
+available.
+
+===== External rotary controller example
+
+A Stream Deck Plus can be configured with one dial per PI line.
+Each dial stack contains four adjustment modes:
+
+* Fine offset adjustment: 0.01 NM.
+* Coarse offset adjustment: 0.10 NM.
+* Fine bearing adjustment: 1°.
+* Coarse bearing adjustment: 10°.
+
+Assign the corresponding decrease shortcut to counterclockwise
+rotation and the increase shortcut to clockwise rotation.
+
+Where the controller action supports separate dial press and touch
+commands, configure the dial press to cycle through the four
+adjustment modes and the touch command to toggle the visibility
+of the corresponding PI line.
+
+Assign the same visibility shortcut to the touch command in each
+of the four modes of that dial stack.
+
+Only a single keyboard shortcut is required for each operation.
+No preceding PI selection shortcut or delay between shortcuts
+is needed.
+
+The radar plugin does not provide visibility or value feedback
+to the external controller. Refer to the PPI readout or radar
+control panel for the current PI settings.
+
 ==== Mouse operation
 
 While transmitting, visible PI lines can be selected and adjusted

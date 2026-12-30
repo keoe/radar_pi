@@ -592,6 +592,16 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const int modifiers = event.GetModifiers();
 
+  // Allow a single shortcut to identify both the PI line
+  // and its operation, without a separate selection command.
+  const bool isPIDirectShortcut = key >= WXK_F13 && key <= WXK_F21 &&
+                                  (modifiers == wxMOD_NONE || modifiers == wxMOD_SHIFT || modifiers == wxMOD_CONTROL ||
+                                   modifiers == (wxMOD_CONTROL | wxMOD_SHIFT));
+
+  const bool isPIDirectVisibilityShortcut = isPIDirectShortcut && key == WXK_F21;
+
+  const bool isPIDirectAdjustmentShortcut = isPIDirectShortcut && key != WXK_F21;
+
   // Direct selection of PI lines 1 to 4.
   // Require Ctrl without Shift to distinguish these shortcuts
   // from the existing gain and sea clutter shortcuts.
@@ -607,12 +617,12 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   const bool validModifiers = modifiers == (wxMOD_CONTROL | wxMOD_SHIFT) ||
                               ((isEBLAdjustmentShortcut || isVRMAdjustmentShortcut) && modifiers == wxMOD_CONTROL) ||
-                              isPISelectionShortcut || isPIVisibilityShortcut || isPIAdjustmentShortcut;
+                              isPISelectionShortcut || isPIVisibilityShortcut || isPIAdjustmentShortcut || isPIDirectShortcut;
 
-  if (!validModifiers ||
-      (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut && !isOverlayShortcut &&
-       !isControlPanelShortcut && !isTransmitShortcut && !isBearingPairShortcut && !isEBLAdjustmentShortcut &&
-       !isVRMAdjustmentShortcut && !isPISelectionShortcut && !isPIVisibilityShortcut && !isPIAdjustmentShortcut)) {
+  if (!validModifiers || (!isRangeShortcut && !isGainShortcut && !isSeaShortcut && !isRainShortcut && !isAcquireShortcut &&
+                          !isOverlayShortcut && !isControlPanelShortcut && !isTransmitShortcut && !isBearingPairShortcut &&
+                          !isEBLAdjustmentShortcut && !isVRMAdjustmentShortcut && !isPISelectionShortcut &&
+                          !isPIVisibilityShortcut && !isPIAdjustmentShortcut && !isPIDirectShortcut)) {
     return false;
   }
 
@@ -687,6 +697,9 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
   }
 
   RadarInfo* selectedRadar = m_radar[0];
+  // Shift selects the second line in each pair.
+  // Ctrl selects the second pair of lines.
+  const int directPIIndex = ((modifiers & wxMOD_CONTROL) != 0 ? 2 : 0) + ((modifiers & wxMOD_SHIFT) != 0 ? 1 : 0);
 
   // Select an individual Parallel Index line on Radar 1.
   // Selection is allowed in both Standby and Transmitting.
@@ -711,15 +724,19 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
 
   // Toggle the visibility of Parallel Index lines on Radar 1.
   // Visibility can be configured in both Standby and Transmitting.
-  if (isPIVisibilityShortcut) {
-    if (key == WXK_F9) {
-      // Toggle the currently selected PI line.
-      const int index = selectedRadar->GetActiveParallelIndex();
+  if (isPIVisibilityShortcut || isPIDirectVisibilityShortcut) {
+    if (key == WXK_F9 || isPIDirectVisibilityShortcut) {
+      // Toggle the active or directly addressed PI line.
+      const int index = isPIDirectVisibilityShortcut ? directPIIndex : selectedRadar->GetActiveParallelIndex();
 
       if (!selectedRadar->ToggleParallelIndexVisible(index)) {
         wxLogMessage(wxT("RADAR_PI: Radar 1 PI visibility shortcut rejected"));
 
         return true;
+      }
+
+      if (isPIDirectVisibilityShortcut) {
+        selectedRadar->SetActiveParallelIndex(index);
       }
 
       wxLogMessage(wxT("RADAR_PI: Radar 1 PI%d visibility shortcut: %s"), index + 1,
@@ -742,10 +759,10 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
     return true;
   }
 
-  // Adjust the active Parallel Index line on Radar 1.
+  // Adjust the active or directly addressed Parallel Index line on Radar 1.
   // Adjustments are allowed in both Standby and Transmitting.
-  if (isPIAdjustmentShortcut) {
-    const int index = selectedRadar->GetActiveParallelIndex();
+  if (isPIAdjustmentShortcut || isPIDirectAdjustmentShortcut) {
+    const int index = isPIDirectAdjustmentShortcut ? directPIIndex : selectedRadar->GetActiveParallelIndex();
 
     // Validate the active PI line before accessing its data.
     if (index < 0 || index >= RadarInfo::PI_LINE_COUNT) {
@@ -760,37 +777,45 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
     // Determine the requested adjustment.
     switch (key) {
       case WXK_F5:
+      case WXK_F17:
         adjustment = -1.0;
         break;
 
       case WXK_F6:
+      case WXK_F18:
         adjustment = 1.0;
         break;
 
       case '5':
+      case WXK_F19:
         adjustment = -10.0;
         break;
 
       case '6':
+      case WXK_F20:
         adjustment = 10.0;
         break;
 
       case WXK_F7:
+      case WXK_F13:
         bearingAdjustment = false;
         adjustment = -0.01;
         break;
 
       case WXK_F8:
+      case WXK_F14:
         bearingAdjustment = false;
         adjustment = 0.01;
         break;
 
       case '7':
+      case WXK_F15:
         bearingAdjustment = false;
         adjustment = -0.10;
         break;
 
       case '8':
+      case WXK_F16:
         bearingAdjustment = false;
         adjustment = 0.10;
         break;
@@ -812,6 +837,11 @@ bool radar_pi::KeyboardEventHook(wxKeyEvent& event) {
       wxLogMessage(wxT("RADAR_PI: Radar 1 PI%d adjustment shortcut rejected"), index + 1);
 
       return true;
+    }
+
+    // Select the directly adjusted line before updating the display.
+    if (isPIDirectAdjustmentShortcut) {
+      selectedRadar->SetActiveParallelIndex(index);
     }
 
     // Log the resulting bearing or offset.
